@@ -38,7 +38,7 @@
       391
     ]
   ],
-  "latence_ms": 0.56,
+  "latence_ms": 0.73,
   "taille_mo": 0.41,
   "model": "cnn"
 }
