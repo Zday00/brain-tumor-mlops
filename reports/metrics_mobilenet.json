@@ -1,0 +1,44 @@
+{
+  "accuracy": 0.8428,
+  "macro_f1": 0.8387,
+  "tumor_recall": 0.9443,
+  "tumeurs_manquees": 66,
+  "fausses_alertes": 14,
+  "recall_par_classe": {
+    "glioma": 0.6813,
+    "meningioma": 0.7688,
+    "notumor": 0.965,
+    "pituitary": 0.95
+  },
+  "mean_confidence": 0.8349,
+  "n_test": 1584,
+  "confusion": [
+    [
+      263,
+      78,
+      29,
+      16
+    ],
+    [
+      17,
+      306,
+      36,
+      39
+    ],
+    [
+      3,
+      10,
+      386,
+      1
+    ],
+    [
+      5,
+      14,
+      1,
+      380
+    ]
+  ],
+  "latence_ms": 1.52,
+  "taille_mo": 9.11,
+  "model": "mobilenet"
+}

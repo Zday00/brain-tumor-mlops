@@ -1,0 +1,11 @@
+{
+  "champion": "mobilenet",
+  "challenger": "cnn",
+  "challenger_passe_la_porte": false,
+  "critere": "macro_f1",
+  "img_size": 128,
+  "scores": {
+    "cnn": 0.7878,
+    "mobilenet": 0.8387
+  }
+}

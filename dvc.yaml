@@ -1,0 +1,108 @@
+# Pipeline DVC : « dvc repro » n'exécute que les étapes dont
+# le code, les données ou les paramètres ont changé.
+stages:
+  validate:
+    cmd: python -m src.validate_data
+    deps:
+      - src/validate_data.py
+      - src/config.py
+      - data/raw
+    params:
+      - validation
+    outs:
+      - reports/data_validation.json:
+          cache: false
+
+  split:
+    cmd: python -m src.split
+    deps:
+      - src/split.py
+      - data/raw
+      - reports/data_validation.json
+    params:
+      - data.max_per_class
+      - data.val_size
+      - data.pool_size
+      - data.random_state
+    outs:
+      - data/splits
+
+  simulate_drift:
+    cmd: python -m src.simulate_drift
+    deps:
+      - src/simulate_drift.py
+      - data/splits
+    params:
+      - drift
+      - data.random_state
+    outs:
+      - data/new/production
+
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+      - src/prepare.py
+      - src/preprocess.py
+      - data/splits
+      - data/new/production
+    params:
+      - data.img_size
+      - data.include_production
+    outs:
+      - data/processed
+      - reports/reference_stats.json:
+          cache: false
+
+  train_cnn:
+    cmd: python -m src.train --model cnn
+    deps:
+      - src/train.py
+      - src/preprocess.py
+      - data/processed
+    params:
+      - models.cnn
+      - data.random_state
+    outs:
+      - models/cnn.onnx
+      - reports/train_cnn.json:
+          cache: false
+
+  train_mobilenet:
+    cmd: python -m src.train --model mobilenet
+    deps:
+      - src/train.py
+      - src/preprocess.py
+      - data/processed
+    params:
+      - models.mobilenet
+      - data.random_state
+    outs:
+      - models/mobilenet.onnx
+      - reports/train_mobilenet.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - data/processed
+      - models/cnn.onnx
+      - models/mobilenet.onnx
+    metrics:
+      - reports/metrics_cnn.json:
+          cache: false
+      - reports/metrics_mobilenet.json:
+          cache: false
+
+  select:
+    cmd: python -m src.select_model
+    deps:
+      - src/select_model.py
+      - reports/metrics_cnn.json
+      - reports/metrics_mobilenet.json
+    params:
+      - quality_gate
+      - selection
+    outs:
+      - models/registry.json:
+          cache: false

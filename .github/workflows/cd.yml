@@ -1,0 +1,54 @@
+# Déploiement continu : à chaque tag de version (v1.0.0, v1.1.0, ...)
+# les modèles sont récupérés avec DVC, puis l'image Docker est publiée sur ghcr.io
+name: CD - publication de l'image Docker
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12 et DVC
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "dvc[s3]>=3.50"
+
+      - name: Récupérer les deux modèles depuis Backblaze B2 (dvc pull)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: dvc pull train_cnn train_mobilenet
+
+      - name: Connexion à GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Calculer les noms et tags de l'image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest
+
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

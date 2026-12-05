@@ -1,0 +1,42 @@
+# Paramètres du projet : modifier ici, pas dans le code
+data:
+  raw_dir: data/raw
+  img_size: 128             # côté des images après redimensionnement (pixels)
+  val_size: 0.15            # part du dossier Training gardée pour la validation
+  pool_size: 0.10           # réserve jamais vue à l'entraînement : sert à simuler la production
+  max_per_class: null       # ex. 150 pour un essai rapide ; null = toutes les images
+  include_production: false # true = ajouter le lot de production (réentraînement)
+  random_state: 42
+
+validation:
+  min_images_per_class: 100
+  min_width: 64
+  min_height: 64
+
+drift:                      # « nouvel appareil IRM » simulé
+  brightness: 0.6           # < 1 = images plus sombres
+  blur_radius: 1.5          # flou gaussien
+  noise_std: 12             # bruit ajouté (niveaux de gris)
+
+models:
+  cnn:                      # modèle 1 : petit CNN entraîné de zéro
+    epochs: 12
+    batch_size: 32
+    lr: 0.001
+  mobilenet:                # modèle 2 : MobileNetV2 pré-entraîné (transfer learning)
+    epochs: 6
+    batch_size: 32
+    lr: 0.0005
+    freeze_backbone: true   # true = on n'entraîne que la dernière couche
+
+quality_gate:
+  min_tumor_recall: 0.90    # parmi les IRM avec tumeur, part détectée comme « tumeur »
+  min_macro_f1: 0.80
+
+selection:
+  metric: macro_f1          # départage les modèles qui passent la porte de qualité
+
+monitoring:
+  drift_threshold: 0.5      # écart toléré, en nombre d'écarts-types
+  max_disagreement: 0.20    # désaccord champion / challenger toléré
+  min_confidence_drop: 0.10 # baisse de confiance moyenne tolérée

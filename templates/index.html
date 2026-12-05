@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Classification de tumeurs cérébrales (IRM)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    .cols { display: flex; gap: 1rem; margin-top: 1rem; }
+    .card { flex: 1; border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }
+    .tumeur { background: #fde8e8; } .sain { background: #e6f6ea; }
+    img { max-width: 220px; margin-top: 1rem; border-radius: 6px; }
+    .note { color: #666; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>Classification de tumeurs cérébrales sur IRM</h1>
+  <p class="note">Projet pédagogique MLOps. Ce n'est pas un outil de diagnostic médical.</p>
+  <form id="form">
+    <input type="file" name="image" accept=".jpg,.jpeg,.png" required>
+    <button type="submit">Analyser</button>
+  </form>
+  <img id="preview" hidden>
+  <p id="accord"></p>
+  <div class="cols" id="results"></div>
+  <script>
+    const form = document.getElementById("form");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      document.getElementById("preview").src = URL.createObjectURL(data.get("image"));
+      document.getElementById("preview").hidden = false;
+      const res = await fetch("/compare", { method: "POST", body: data });
+      const json = await res.json();
+      const results = document.getElementById("results");
+      if (!res.ok) { results.innerHTML = `<p>Erreur : ${json.erreur}</p>`; return; }
+      document.getElementById("accord").textContent =
+        json.accord ? "Les deux modèles sont d'accord." : "Attention : les deux modèles ne sont pas d'accord.";
+      results.innerHTML = ["champion", "challenger"].map((role) => {
+        const r = json[role];
+        const probas = Object.entries(r.probabilites)
+          .map(([c, p]) => `<li>${c} : ${(p * 100).toFixed(1)} %</li>`).join("");
+        return `<div class="card ${r.tumeur ? "tumeur" : "sain"}">
+                  <h3>${role} (${r.modele})</h3>
+                  <p><b>${r.classe}</b> — confiance ${(r.confiance * 100).toFixed(1)} %</p>
+                  <ul>${probas}</ul></div>`;
+      }).join("");
+    });
+  </script>
+</body>
+</html>

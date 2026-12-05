@@ -1,0 +1,57 @@
+# Intégration continue : à chaque push et à chaque Pull Request
+name: CI - pipeline DVC, tests et image
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer les dépendances (sans PyTorch)
+        run: pip install -r requirements-dev.txt
+
+      - name: Récupérer données et modèles depuis Backblaze B2 (dvc pull)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: dvc pull
+
+      - name: Vérifier que le pipeline est à jour (dvc status)
+        run: |
+          dvc status
+          dvc status --json | python -c "import json,sys; d=json.load(sys.stdin); sys.exit(1 if d else 0)" \
+            || (echo "::error::Pipeline pas à jour : lancer 'dvc repro', puis git commit et dvc push" && exit 1)
+
+      - name: Valider les données
+        run: python -m src.validate_data
+
+      - name: Porte de qualité (champion / challenger)
+        run: python -m src.select_model
+
+      - name: Afficher les métriques des deux modèles
+        run: dvc metrics show
+
+      - name: Lancer les tests
+        run: pytest -v
+
+      - name: Publier les rapports comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports
+          path: reports/
+
+      - name: Vérifier que l'image Docker se construit
+        run: docker build -t brain-tumor-api:ci .

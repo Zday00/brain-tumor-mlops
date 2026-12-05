@@ -1,0 +1,9 @@
+venv/
+.git/
+.dvc/cache/
+data/
+logs/
+tests/
+examples/
+__pycache__/
+*.pyc

@@ -1,0 +1,7 @@
+# Installer d'abord PyTorch en version CPU (beaucoup plus léger) :
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+-r requirements-dev.txt
+torch>=2.6
+torchvision>=0.21
+onnx>=1.16
+onnxscript>=0.2

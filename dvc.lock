@@ -1,0 +1,238 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python -m src.validate_data
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 98739965edb8be83d3627dcf926b5d74.dir
+      size: 167848957
+      nfiles: 7200
+    - path: src/config.py
+      hash: md5
+      md5: c369cc0b601074e5cfe237c86b6b952e
+      size: 693
+    - path: src/validate_data.py
+      hash: md5
+      md5: c56127e64eae53d1dc50c9ed9b588dda
+      size: 4138
+    params:
+      params.yaml:
+        validation:
+          min_images_per_class: 100
+          min_width: 64
+          min_height: 64
+    outs:
+    - path: reports/data_validation.json
+      hash: md5
+      md5: d35b8b91376be656c37fbc553fc5d3a4
+      size: 402
+  split:
+    cmd: python -m src.split
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 98739965edb8be83d3627dcf926b5d74.dir
+      size: 167848957
+      nfiles: 7200
+    - path: reports/data_validation.json
+      hash: md5
+      md5: d35b8b91376be656c37fbc553fc5d3a4
+      size: 402
+    - path: src/split.py
+      hash: md5
+      md5: 50e14519bfa303f0f025bbfcc31213da
+      size: 2352
+    params:
+      params.yaml:
+        data.max_per_class:
+        data.pool_size: 0.1
+        data.random_state: 42
+        data.val_size: 0.15
+    outs:
+    - path: data/splits
+      hash: md5
+      md5: c92775cacb5128a4585ef12b2502ba9e.dir
+      size: 357515
+      nfiles: 4
+  simulate_drift:
+    cmd: python -m src.simulate_drift
+    deps:
+    - path: data/splits
+      hash: md5
+      md5: c92775cacb5128a4585ef12b2502ba9e.dir
+      size: 357515
+      nfiles: 4
+    - path: src/simulate_drift.py
+      hash: md5
+      md5: 6e265647eeb2eae8027e718f6d7a4bbf
+      size: 1495
+    params:
+      params.yaml:
+        data.random_state: 42
+        drift:
+          brightness: 0.6
+          blur_radius: 1.5
+          noise_std: 12
+    outs:
+    - path: data/new/production
+      hash: md5
+      md5: 0fcd45940a564873f51db1539555804c.dir
+      size: 85829802
+      nfiles: 543
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+    - path: data/new/production
+      hash: md5
+      md5: 0fcd45940a564873f51db1539555804c.dir
+      size: 85829802
+      nfiles: 543
+    - path: data/splits
+      hash: md5
+      md5: c92775cacb5128a4585ef12b2502ba9e.dir
+      size: 357515
+      nfiles: 4
+    - path: src/prepare.py
+      hash: md5
+      md5: c3dbe6b79f2249a636774cf4579a2ed4
+      size: 2579
+    - path: src/preprocess.py
+      hash: md5
+      md5: 5a4f3a57d6a877933c7c73a22af967d7
+      size: 1295
+    params:
+      params.yaml:
+        data.img_size: 128
+        data.include_production: false
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 30a1bddb28fe13a8ade8341fa3996a8b.dir
+      size: 65556455
+      nfiles: 3
+    - path: reports/reference_stats.json
+      hash: md5
+      md5: 4f4fb4109f2109468eaa921681ecefc7
+      size: 198
+  train_cnn:
+    cmd: python -m src.train --model cnn
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 30a1bddb28fe13a8ade8341fa3996a8b.dir
+      size: 65556455
+      nfiles: 3
+    - path: src/preprocess.py
+      hash: md5
+      md5: 5a4f3a57d6a877933c7c73a22af967d7
+      size: 1295
+    - path: src/train.py
+      hash: md5
+      md5: 2d99887a8ce9b6d998044fe38325974a
+      size: 5457
+    params:
+      params.yaml:
+        data.random_state: 42
+        models.cnn:
+          epochs: 12
+          batch_size: 32
+          lr: 0.001
+    outs:
+    - path: models/cnn.onnx
+      hash: md5
+      md5: 04cbecef6d4935ac526be8cfb84eb453
+      size: 411182
+    - path: reports/train_cnn.json
+      hash: md5
+      md5: 3ecdcfe41ca545bbfc19e98b71f4f448
+      size: 1131
+  train_mobilenet:
+    cmd: python -m src.train --model mobilenet
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 30a1bddb28fe13a8ade8341fa3996a8b.dir
+      size: 65556455
+      nfiles: 3
+    - path: src/preprocess.py
+      hash: md5
+      md5: 5a4f3a57d6a877933c7c73a22af967d7
+      size: 1295
+    - path: src/train.py
+      hash: md5
+      md5: 2d99887a8ce9b6d998044fe38325974a
+      size: 5457
+    params:
+      params.yaml:
+        data.random_state: 42
+        models.mobilenet:
+          epochs: 6
+          batch_size: 32
+          lr: 0.0005
+          freeze_backbone: true
+    outs:
+    - path: models/mobilenet.onnx
+      hash: md5
+      md5: 4ffc7d841f9aa9fb2df1d2225684f947
+      size: 9109159
+    - path: reports/train_mobilenet.json
+      hash: md5
+      md5: c41515504b2abc7928bebe2b14f70d7f
+      size: 644
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 30a1bddb28fe13a8ade8341fa3996a8b.dir
+      size: 65556455
+      nfiles: 3
+    - path: models/cnn.onnx
+      hash: md5
+      md5: 04cbecef6d4935ac526be8cfb84eb453
+      size: 411182
+    - path: models/mobilenet.onnx
+      hash: md5
+      md5: 4ffc7d841f9aa9fb2df1d2225684f947
+      size: 9109159
+    - path: src/evaluate.py
+      hash: md5
+      md5: 2ed3ff63022250f11321359846809dfc
+      size: 3321
+    outs:
+    - path: reports/metrics_cnn.json
+      hash: md5
+      md5: 8a218a230a16bfb24a0fd7761f810736
+      size: 587
+    - path: reports/metrics_mobilenet.json
+      hash: md5
+      md5: 289562464d5e7ee55f165c1cf97e9777
+      size: 588
+  select:
+    cmd: python -m src.select_model
+    deps:
+    - path: reports/metrics_cnn.json
+      hash: md5
+      md5: 8a218a230a16bfb24a0fd7761f810736
+      size: 587
+    - path: reports/metrics_mobilenet.json
+      hash: md5
+      md5: 289562464d5e7ee55f165c1cf97e9777
+      size: 588
+    - path: src/select_model.py
+      hash: md5
+      md5: 6f374879ad8db6a0bcc27ec4226a8b49
+      size: 1983
+    params:
+      params.yaml:
+        quality_gate:
+          min_tumor_recall: 0.9
+          min_macro_f1: 0.8
+        selection:
+          metric: macro_f1
+    outs:
+    - path: models/registry.json
+      hash: md5
+      md5: 163b39fd756c443a5f127a1c9e2bf10c
+      size: 196
