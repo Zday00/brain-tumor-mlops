@@ -1,39 +1,39 @@
 {
   "model": "mobilenet",
-  "best_val_macro_f1": 0.8812,
+  "best_val_macro_f1": 0.9756,
   "n_params": 2228996,
-  "duree_s": 151.1,
-  "date": "2026-12-05 10:59 UTC",
+  "duree_s": 392.0,
+  "date": "2026-12-05 11:34 UTC",
   "history": [
     {
       "epoch": 1,
-      "loss": 0.7118,
-      "val_macro_f1": 0.8343
+      "loss": 0.3676,
+      "val_macro_f1": 0.9413
     },
     {
       "epoch": 2,
-      "loss": 0.4422,
-      "val_macro_f1": 0.8463
+      "loss": 0.1444,
+      "val_macro_f1": 0.9682
     },
     {
       "epoch": 3,
-      "loss": 0.3764,
-      "val_macro_f1": 0.8667
+      "loss": 0.0732,
+      "val_macro_f1": 0.9572
     },
     {
       "epoch": 4,
-      "loss": 0.3507,
-      "val_macro_f1": 0.8787
+      "loss": 0.0669,
+      "val_macro_f1": 0.9743
     },
     {
       "epoch": 5,
-      "loss": 0.329,
-      "val_macro_f1": 0.8735
+      "loss": 0.0421,
+      "val_macro_f1": 0.9756
     },
     {
       "epoch": 6,
-      "loss": 0.3046,
-      "val_macro_f1": 0.8812
+      "loss": 0.0255,
+      "val_macro_f1": 0.9732
     }
   ]
 }

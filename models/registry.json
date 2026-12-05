@@ -6,6 +6,6 @@
   "img_size": 128,
   "scores": {
     "cnn": 0.7878,
-    "mobilenet": 0.8387
+    "mobilenet": 0.9316
   }
 }
