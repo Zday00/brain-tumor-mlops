@@ -3,7 +3,7 @@ name: CI - pipeline DVC, tests et image
 
 on:
   push:
-    branches: ["**"]
+    branches: [main, develop]
   pull_request:
     branches: [main, develop]
 
@@ -23,20 +23,16 @@ jobs:
       - name: Installer les dépendances (sans PyTorch)
         run: pip install -r requirements-dev.txt
 
-      - name: Récupérer données et modèles depuis Backblaze B2 (dvc pull)
+      # Seulement les 2 modèles : les 7 200 images coûteraient ~7 600 téléchargements
+      # par passage, au-delà du quota gratuit de Backblaze (2 500 par jour).
+      - name: Récupérer les deux modèles depuis Backblaze B2 (dvc pull)
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
-        run: dvc pull
+        run: dvc pull train_cnn train_mobilenet
 
-      - name: Vérifier que le pipeline est à jour (dvc status)
-        run: |
-          dvc status
-          dvc status --json | python -c "import json,sys; d=json.load(sys.stdin); sys.exit(1 if d else 0)" \
-            || (echo "::error::Pipeline pas à jour : lancer 'dvc repro', puis git commit et dvc push" && exit 1)
-
-      - name: Valider les données
-        run: python -m src.validate_data
+      - name: Vérifier que le pipeline est à jour (dvc status) et les données validées
+        run: python -m src.check_pipeline
 
       - name: Porte de qualité (champion / challenger)
         run: python -m src.select_model
