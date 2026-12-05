@@ -5,7 +5,7 @@ data:
   val_size: 0.15            # part du dossier Training gardée pour la validation
   pool_size: 0.10           # réserve jamais vue à l'entraînement : sert à simuler la production
   max_per_class: null       # ex. 150 pour un essai rapide ; null = toutes les images
-  include_production: false # true = ajouter le lot de production (réentraînement)
+  include_production: true  # true = ajouter le lot de production (réentraînement)
   random_state: 42
 
 validation:

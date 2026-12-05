@@ -104,25 +104,25 @@ stages:
     params:
       params.yaml:
         data.img_size: 128
-        data.include_production: false
+        data.include_production: true
     outs:
     - path: data/processed
       hash: md5
-      md5: 30a1bddb28fe13a8ade8341fa3996a8b.dir
-      size: 65556455
-      nfiles: 3
+      md5: cf89e1eaaf617b7425b545e65aec569b.dir
+      size: 71511943
+      nfiles: 4
     - path: reports/reference_stats.json
       hash: md5
-      md5: 4f4fb4109f2109468eaa921681ecefc7
-      size: 198
+      md5: 632405a6ba57c0798ec7cfd30db72e35
+      size: 199
   train_cnn:
     cmd: python -m src.train --model cnn
     deps:
     - path: data/processed
       hash: md5
-      md5: 30a1bddb28fe13a8ade8341fa3996a8b.dir
-      size: 65556455
-      nfiles: 3
+      md5: cf89e1eaaf617b7425b545e65aec569b.dir
+      size: 71511943
+      nfiles: 4
     - path: src/preprocess.py
       hash: md5
       md5: 5a4f3a57d6a877933c7c73a22af967d7
@@ -141,20 +141,20 @@ stages:
     outs:
     - path: models/cnn.onnx
       hash: md5
-      md5: 04cbecef6d4935ac526be8cfb84eb453
+      md5: 82808eb7e1a5d741c8e493d99c9b68cb
       size: 411182
     - path: reports/train_cnn.json
       hash: md5
-      md5: 3ecdcfe41ca545bbfc19e98b71f4f448
-      size: 1131
+      md5: f7df4be8efc6f49f94738bbc38a75380
+      size: 1130
   train_mobilenet:
     cmd: python -m src.train --model mobilenet
     deps:
     - path: data/processed
       hash: md5
-      md5: 30a1bddb28fe13a8ade8341fa3996a8b.dir
-      size: 65556455
-      nfiles: 3
+      md5: cf89e1eaaf617b7425b545e65aec569b.dir
+      size: 71511943
+      nfiles: 4
     - path: src/preprocess.py
       hash: md5
       md5: 5a4f3a57d6a877933c7c73a22af967d7
@@ -174,27 +174,27 @@ stages:
     outs:
     - path: models/mobilenet.onnx
       hash: md5
-      md5: 1aa9709bd6408d89e25ac5dc7149d477
+      md5: 04670f84eeb73de0d6b32dcffe27353a
       size: 9109159
     - path: reports/train_mobilenet.json
       hash: md5
-      md5: 4d584d7fb45c7602b6f9dfe14beec0a4
-      size: 645
+      md5: aaa616cef64aa4573e03e7d107cfa23e
+      size: 643
   evaluate:
     cmd: python -m src.evaluate
     deps:
     - path: data/processed
       hash: md5
-      md5: 30a1bddb28fe13a8ade8341fa3996a8b.dir
-      size: 65556455
-      nfiles: 3
+      md5: cf89e1eaaf617b7425b545e65aec569b.dir
+      size: 71511943
+      nfiles: 4
     - path: models/cnn.onnx
       hash: md5
-      md5: 04cbecef6d4935ac526be8cfb84eb453
+      md5: 82808eb7e1a5d741c8e493d99c9b68cb
       size: 411182
     - path: models/mobilenet.onnx
       hash: md5
-      md5: 1aa9709bd6408d89e25ac5dc7149d477
+      md5: 04670f84eeb73de0d6b32dcffe27353a
       size: 9109159
     - path: src/evaluate.py
       hash: md5
@@ -203,23 +203,23 @@ stages:
     outs:
     - path: reports/metrics_cnn.json
       hash: md5
-      md5: 72f3daed63cbd354cddf6b5edbcc015f
-      size: 587
+      md5: 06d90dd9156f5bef6c3ae0394062cde3
+      size: 692
     - path: reports/metrics_mobilenet.json
       hash: md5
-      md5: 74a4e741c0fddd11181fdf2ce2d2917a
-      size: 582
+      md5: 18429bb705fb8dc6f4c40ff16e5378a9
+      size: 693
   select:
     cmd: python -m src.select_model
     deps:
     - path: reports/metrics_cnn.json
       hash: md5
-      md5: 72f3daed63cbd354cddf6b5edbcc015f
-      size: 587
+      md5: 06d90dd9156f5bef6c3ae0394062cde3
+      size: 692
     - path: reports/metrics_mobilenet.json
       hash: md5
-      md5: 74a4e741c0fddd11181fdf2ce2d2917a
-      size: 582
+      md5: 18429bb705fb8dc6f4c40ff16e5378a9
+      size: 693
     - path: src/select_model.py
       hash: md5
       md5: 6f374879ad8db6a0bcc27ec4226a8b49
@@ -234,5 +234,5 @@ stages:
     outs:
     - path: models/registry.json
       hash: md5
-      md5: 0b7eb9e46556cc3ec71258b4e8a12b78
+      md5: b5ad92631030a3e2a126dc1e9c1e398f
       size: 196
