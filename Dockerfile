@@ -14,7 +14,14 @@ COPY src/ src/
 COPY templates/ templates/
 COPY models/registry.json models/cnn.onnx models/mobilenet.onnx models/
 COPY reports/reference_stats.json reports/metrics_cnn.json reports/metrics_mobilenet.json reports/
+COPY reports/train_cnn.json reports/train_mobilenet.json reports/
+COPY examples/plateau/ examples/plateau/
+
+# Version affichée par la page (la CD passe le tag : --build-arg APP_VERSION=v1.2.0)
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
 
 # 5. Port de l'API et serveur de production (gunicorn)
+#    1 processus (compteurs /metrics cohérents), 4 fils pour servir en parallèle
 EXPOSE 5000
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "src.app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "src.app:app"]

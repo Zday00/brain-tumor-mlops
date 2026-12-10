@@ -1,50 +1,999 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <title>Classification de tumeurs cérébrales (IRM)</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
-    .cols { display: flex; gap: 1rem; margin-top: 1rem; }
-    .card { flex: 1; border: 1px solid #ccc; border-radius: 8px; padding: 1rem; }
-    .tumeur { background: #fde8e8; } .sain { background: #e6f6ea; }
-    img { max-width: 220px; margin-top: 1rem; border-radius: 6px; }
-    .note { color: #666; font-size: .9rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRM · Tumeurs cérébrales</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230B5D6B'/%3E%3Crect y='10' width='16' height='3' fill='%23F4F6F5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ground: #F4F6F5;
+    --paper: #FFFFFF;
+    --ink: #13212B;
+    --ink-2: #33444D;
+    --ink-3: #4E5E66;
+    --teal: #0B5D6B;
+    --teal-tint: #E3EFF0;
+    --line: #D5DBD9;
+    --track: #E3E8E6;
+    --glioma: #D2452B;
+    --meningioma: #2F6FB3;
+    --notumor: #2E8B57;
+    --pituitary: #7A4FB0;
+    --amber: #E9A21B;
+    --amber-tint: #FDF3DD;
+    --amber-ink: #6E4500;
+    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { scrollbar-color: #9DB0B4 var(--ground); }
+  body {
+    min-height: 100vh;
+    background: var(--ground);
+    color: var(--ink);
+    font: 15px/1.45 var(--font);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 44px;
+  }
+  ::selection { background: var(--teal); color: #fff; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  img { display: block; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- Bandeau de la boîte ---------- */
+  .box-band {
+    min-height: 64px; background: var(--teal); color: #fff;
+    display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap;
+    padding: 10px 40px;
+  }
+  .box-band h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .box-band .subline { font-size: 14px; color: #CFE3E6; }
+  .box-band .end { margin-left: auto; display: flex; align-items: center; gap: 24px; }
+  .chip {
+    font-size: 13px; letter-spacing: .02em; padding: 3px 10px;
+    border: 1px solid rgba(255,255,255,.45); color: #fff; white-space: nowrap;
+  }
+  .braille { display: block; }
+  .braille circle { fill: rgba(255,255,255,.78); }
+
+  /* ---------- Mise en page ---------- */
+  main {
+    display: grid;
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr) minmax(300px, 360px);
+    gap: 20px 28px; padding: 20px 40px 32px; align-items: start;
+    max-width: 1680px; margin: 0 auto;
+  }
+  .col { display: grid; gap: 20px; min-width: 0; }
+  .col-centre { gap: 16px; }
+  .panel { background: var(--paper); border: 1px solid var(--line); padding: 20px; }
+  h2 {
+    font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 12px;
+  }
+  .panel h2 + .hint { margin-top: -6px; }
+  .hint { font-size: 13px; color: var(--ink-3); }
+
+  /* ---------- Dépôt ---------- */
+  .drop {
+    position: relative; display: grid; grid-template-columns: 100px 1fr; gap: 14px;
+    align-items: center; min-height: 128px; padding: 12px;
+    border: 2px dashed #9DB0B4; background: var(--paper); cursor: pointer;
+    transition: border-color .2s var(--ease), background-color .2s var(--ease);
+  }
+  .drop:hover { border-color: var(--teal); }
+  .drop.is-over { border-style: solid; border-color: var(--teal); background: var(--teal-tint); }
+  .drop:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .preview {
+    width: 100px; height: 100px; background: #1B2328; display: grid; place-items: center;
+  }
+  .preview canvas { max-width: 100%; max-height: 100%; display: block; }
+  .preview svg { width: 34px; height: 34px; stroke: #8FA3A8; }
+  .drop-text { font-size: 14px; color: var(--ink-2); min-width: 0; }
+  .drop-text b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  .drop-text b.fname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drop-text .truth { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+  .drop-error { margin-top: 10px; font-size: 14px; color: #9E2A16; font-weight: 700; }
+  .drop-error:empty { display: none; }
+
+  /* ---------- Plateau d'exemples ---------- */
+  .tray-group + .tray-group { margin-top: 14px; }
+  .tray-group p { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+  .tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .thumb {
+    position: relative; padding: 0; border: 1px solid var(--line); background: #1B2328;
+    aspect-ratio: 1; border-bottom: 5px solid var(--c, var(--line)); overflow: hidden;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: opacity .2s var(--ease); }
+  .thumb:hover img { opacity: .82; }
+  .thumb[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .legend {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 12px;
+    font-size: 13px; color: var(--ink-2); list-style: none; padding: 0;
+  }
+  .legend li { display: flex; align-items: center; gap: 7px; }
+  .legend i { width: 12px; height: 12px; background: var(--c); flex: none; }
+
+  /* ---------- Historique ---------- */
+  .history { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; }
+  .history button {
+    width: 100%; min-width: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 6px; align-items: center;
+    padding: 4px; background: var(--paper); border: 1px solid var(--line); text-align: left;
+  }
+  .history button:hover { border-color: #9DB0B4; }
+  .history button[aria-current="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .history img { width: 32px; height: 32px; object-fit: cover; border-bottom: 4px solid var(--c); background: #1B2328; }
+  .history b, .history span { display: block; font-size: 13px; line-height: 1.25; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history span { color: var(--ink-3); }
+  .history span b { color: var(--ink); white-space: normal; overflow-wrap: normal; hyphens: auto; }
+  .history .clash { color: #9E2A16; font-weight: 700; }
+  .history-empty { font-size: 14px; color: var(--ink-3); }
+
+  /* ---------- Étiquettes ---------- */
+  .labels { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .label {
+    --c: var(--line);
+    background: var(--paper); border: 1px solid var(--line); display: flex; flex-direction: column;
+    transition: opacity .2s var(--ease);
+  }
+  .label.is-busy { opacity: .6; }
+  .band {
+    min-height: 52px; background: var(--c); color: #fff; display: flex; align-items: center;
+    padding: 8px 20px; font-size: 25px; font-weight: 700; letter-spacing: -.015em; line-height: 1.1;
+    transition: background-color .25s var(--ease);
+  }
+  .label-body { padding: 12px 20px 0; flex: 1; }
+  .role { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .conf { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 8px; }
+  .conf strong { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
+  .conf span { font-size: 14px; color: var(--ink-3); }
+  .bars { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .bar { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; align-items: center; font-size: 14px; line-height: 1.3; }
+  .bar .track { grid-column: 1 / -1; grid-row: 2; height: 9px; background: var(--track); position: relative; }
+  .bar .fill {
+    position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c);
+    transition: width .3s var(--ease);
+  }
+  .bar.is-top { font-weight: 700; }
+  .bar output { text-align: right; }
+  .axis {
+    display: flex; justify-content: space-between; margin-top: 3px; padding-top: 3px;
+    border-top: 1px solid var(--ink-3); font-size: 13px; color: var(--ink-3);
+  }
+  .small-print {
+    display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 10px; padding: 8px 20px 9px;
+    border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3);
+  }
+  .small-print .verdict { color: var(--ink); font-weight: 700; }
+  .label.is-empty .band {
+    background: transparent; color: var(--ink-3); border-bottom: 2px dashed #9DB0B4; font-size: 17px; font-weight: 400;
+  }
+  .label.is-empty { border-style: dashed; border-color: #9DB0B4; }
+  .label.is-empty .conf strong { color: #B4C1C4; }
+
+  /* ---------- Accord / interaction ---------- */
+  .agreement { margin-top: 12px; min-height: 44px; }
+  .agree-line {
+    display: flex; align-items: center; gap: 10px; padding: 10px 0 0;
+    color: var(--teal); font-size: 16px; font-weight: 700;
+  }
+  .agree-line svg { width: 20px; height: 20px; flex: none; }
+  .interaction { background: var(--paper); border-left: 6px solid var(--glioma); padding: 10px 16px; }
+  .interaction b { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+  .interaction b svg { width: 20px; height: 20px; flex: none; }
+  .interaction p { margin-top: 2px; font-size: 14px; color: var(--ink-2); }
+  .sim-tag { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+  .labels-wrap { scroll-margin-top: 12px; }
+  .sim-panel { padding: 16px 20px; }
+
+  /* ---------- Simulateur & jauge ---------- */
+  .simulator { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; }
+  .slider + .slider { margin-top: 8px; }
+  .slider label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 2px; }
+  .slider output { font-weight: 700; }
+  .slider input { width: 100%; accent-color: var(--teal); margin: 0; height: 20px; }
+  .slider input:disabled { opacity: .45; cursor: not-allowed; }
+  .sim-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .btn {
+    padding: 7px 12px; font-size: 14px; font-weight: 700; background: var(--paper);
+    border: 1px solid var(--ink); transition: background-color .15s var(--ease), color .15s var(--ease);
+  }
+  .btn:hover:not(:disabled) { background: var(--ink); color: #fff; }
+  .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn.primary:hover:not(:disabled) { background: #084852; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .gauge-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .gauge + .gauge { margin-top: 10px; }
+  .gauge-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .gauge-head output { font-weight: 700; }
+  .gauge-track { position: relative; height: 18px; background: var(--track); }
+  .gauge-zone { position: absolute; top: 0; bottom: 0; background: #C9D8D6; }
+  .gauge-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink-3); }
+  .gauge-tick.center { background: var(--ink); width: 1px; }
+  .gauge-marker {
+    position: absolute; top: -5px; width: 12px; height: 28px; margin-left: -6px;
+    background: var(--ink); border: 2px solid var(--paper); left: 50%;
+    transition: left .3s var(--ease), background-color .2s var(--ease);
+  }
+  .gauge-marker[hidden] { display: none; }
+  .gauge.is-out .gauge-marker { background: var(--amber); border-color: var(--ink); }
+  .gauge-scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+  .ood {
+    margin-top: 10px; padding: 7px 12px; font-size: 14px; color: var(--ink-2); border: 1px solid var(--line);
+  }
+  .ood.is-out { background: var(--amber-tint); border-color: var(--amber); color: var(--amber-ink); }
+  .ood strong { color: var(--ink); }
+
+  /* ---------- Notice ---------- */
+  .notice-head { padding-bottom: 14px; border-bottom: 2px solid var(--ink); margin-bottom: 4px; }
+  .notice-head h2 { font-size: 24px; color: var(--ink); letter-spacing: -.015em; text-transform: none; line-height: 1.15; margin: 0; }
+  .watch svg { width: 12px; height: 10px; fill: var(--ink); margin-right: 7px; vertical-align: 0; }
+  .gate-rule { margin-top: 6px; font-size: 13px !important; color: var(--ink-3) !important; }
+  .notice-head p { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+  .leaflet section { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .leaflet section:last-child { border-bottom: 0; padding-bottom: 0; }
+  .leaflet h3 {
+    font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .leaflet p, .leaflet li { font-size: 14px; color: var(--ink-2); }
+  .leaflet ul { padding-left: 18px; display: grid; gap: 3px; }
+  .gate { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+  .gate th { white-space: nowrap; font-size: 13px; font-weight: 400; color: var(--ink-3); text-align: right; padding: 0 0 4px 8px; }
+  .gate th:first-child { text-align: left; padding-left: 0; }
+  .gate td { padding: 5px 0 5px 8px; text-align: right; border-top: 1px solid var(--line); }
+  .gate td:first-child { text-align: left; padding-left: 0; }
+  .gate .fail { text-decoration: underline; text-decoration-color: var(--glioma); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .gate .pass-word { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .gate .pass-word svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
+  .counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin-top: 4px; }
+  .counters div { min-width: 0; }
+  .counters dt { font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+  .counters dd { font-size: 22px; font-weight: 700; line-height: 1.15; }
+  .classes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin-top: 10px; font-size: 14px; }
+  .classes div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 2px 0; }
+  .classes dt { display: flex; align-items: center; gap: 7px; color: var(--ink-2); }
+  .classes dd { font-weight: 700; }
+  .classes i { width: 10px; height: 10px; background: var(--c); flex: none; }
+  .rate { margin-top: 10px; }
+  .rate-head { display: flex; justify-content: space-between; font-size: 14px; }
+  .rate-track { position: relative; height: 10px; background: var(--track); margin-top: 4px; }
+  .rate-fill { position: absolute; inset: 0 auto 0 0; background: var(--teal); transition: width .3s var(--ease); }
+  .rate.is-over .rate-fill { background: var(--amber); }
+  .rate-limit { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+  .rate-note { font-size: 13px; color: var(--ink-3); margin-top: 6px; }
+  .rate.is-over .rate-note { color: var(--amber-ink); font-weight: 700; }
+  .batch { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+  .batch.is-out { color: var(--amber-ink); }
+  .batch strong { color: var(--ink); }
+
+  /* ---------- Pied de page (mention toujours visible) ---------- */
+  .legal {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; min-height: 44px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap;
+    padding: 6px 40px; background: var(--ground); border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--ink-3);
+  }
+  .legal strong { color: var(--ink); }
+
+  /* ---------- Écrans plus étroits ---------- */
+  @media (max-width: 1240px) {
+    main { grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); padding: 24px; }
+    .col-notice { grid-column: 1 / -1; }
+    .leaflet { columns: 2; column-gap: 32px; }
+    .leaflet section { break-inside: avoid; }
+    .box-band { padding: 10px 24px; }
+    .legal { padding: 6px 24px; }
+  }
+  @media (max-width: 820px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 16px; }
+    .col { display: contents; }
+    .col-left > .panel:first-child { order: 1; }
+    .col-centre > .labels-wrap { order: 2; }
+    .col-centre > .panel { order: 3; }
+    .col-left > .history-panel { order: 4; }
+    .col-notice > .panel { order: 5; }
+    .legal #footer-version { display: none; }
+    .leaflet { columns: 1; }
+    .simulator { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .box-band { padding: 10px 16px; gap: 4px 16px; }
+    .box-band h1 { font-size: 20px; }
+    .box-band .end { margin-left: 0; }
+    .legal { padding: 6px 16px; }
+    body { padding-bottom: 64px; }
+  }
+  @media (max-width: 560px) {
+    .labels { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .band { font-size: 23px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
 </head>
 <body>
-  <h1>Classification de tumeurs cérébrales sur IRM</h1>
-  <p class="note">Projet pédagogique MLOps. Ce n'est pas un outil de diagnostic médical.</p>
-  <form id="form">
-    <input type="file" name="image" accept=".jpg,.jpeg,.png" required>
-    <button type="submit">Analyser</button>
-  </form>
-  <img id="preview" hidden>
-  <p id="accord"></p>
-  <div class="cols" id="results"></div>
-  <script>
-    const form = document.getElementById("form");
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const data = new FormData(form);
-      document.getElementById("preview").src = URL.createObjectURL(data.get("image"));
-      document.getElementById("preview").hidden = false;
-      const res = await fetch("/compare", { method: "POST", body: data });
-      const json = await res.json();
-      const results = document.getElementById("results");
-      if (!res.ok) { results.innerHTML = `<p>Erreur : ${json.erreur}</p>`; return; }
-      document.getElementById("accord").textContent =
-        json.accord ? "Les deux modèles sont d'accord." : "Attention : les deux modèles ne sont pas d'accord.";
-      results.innerHTML = ["champion", "challenger"].map((role) => {
-        const r = json[role];
-        const probas = Object.entries(r.probabilites)
-          .map(([c, p]) => `<li>${c} : ${(p * 100).toFixed(1)} %</li>`).join("");
-        return `<div class="card ${r.tumeur ? "tumeur" : "sain"}">
-                  <h3>${role} (${r.modele})</h3>
-                  <p><b>${r.classe}</b> — confiance ${(r.confiance * 100).toFixed(1)} %</p>
-                  <ul>${probas}</ul></div>`;
-      }).join("");
+
+<header class="box-band">
+  <h1>IRM · Tumeurs cérébrales</h1>
+  <span class="subline">2 modèles · porte de qualité · monitoring</span>
+  <div class="end">
+    <span class="chip" id="version-chip">version …</span>
+    <!-- « IRM » en braille, comme sur une boîte de médicament -->
+    <svg class="braille" aria-hidden="true" width="62" height="22" viewBox="0 0 62 22">
+      <circle cx="3" cy="11" r="2.2"/><circle cx="11" cy="3" r="2.2"/>
+      <circle cx="25" cy="3" r="2.2"/><circle cx="25" cy="11" r="2.2"/><circle cx="25" cy="19" r="2.2"/><circle cx="33" cy="11" r="2.2"/>
+      <circle cx="47" cy="3" r="2.2"/><circle cx="47" cy="19" r="2.2"/><circle cx="55" cy="3" r="2.2"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <!-- Colonne gauche : l'image -->
+  <div class="col col-left">
+    <section class="panel" aria-labelledby="t-depot">
+      <h2 id="t-depot">Déposer une IRM</h2>
+      <div class="drop" id="drop">
+        <div class="preview" id="preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+          </svg>
+        </div>
+        <div class="drop-text" id="drop-text">
+          <b>Glisser une image ici</b>ou cliquer pour choisir un fichier<br>jpg · png · au moins 64 px
+        </div>
+        <input type="file" id="file" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-label="Choisir une IRM (jpg ou png)">
+      </div>
+      <p class="drop-error" id="drop-error" role="alert"></p>
+
+      <h2 style="margin-top:22px">Plateau d'exemples</h2>
+      <div id="tray-root"><p class="hint">Chargement des exemples…</p></div>
+      <ul class="legend" aria-label="Couleurs des classes">
+        <li style="--c:var(--glioma)"><i></i>Gliome</li>
+        <li style="--c:var(--meningioma)"><i></i>Méningiome</li>
+        <li style="--c:var(--notumor)"><i></i>Pas de tumeur</li>
+        <li style="--c:var(--pituitary)"><i></i>Hypophyse</li>
+      </ul>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="t-hist">
+      <h2 id="t-hist">Historique de la séance</h2>
+      <ul class="history" id="history"></ul>
+      <p class="history-empty" id="history-empty">Les 6 dernières analyses s'afficheront ici.</p>
+    </section>
+  </div>
+
+  <!-- Colonne centrale : les deux étiquettes, l'accord, le simulateur -->
+  <div class="col col-centre">
+    <section class="labels-wrap" aria-labelledby="t-res">
+      <h2 id="t-res" class="sr-only">Réponse des deux modèles</h2>
+      <div class="labels" id="labels"></div>
+      <div class="agreement" id="agreement"></div>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </section>
+
+    <section class="panel sim-panel" aria-labelledby="t-sim">
+      <h2 id="t-sim">Simuler un nouvel appareil IRM</h2>
+      <div class="simulator">
+        <div>
+          <div class="slider">
+            <label for="s-lum"><span>Luminosité</span><output id="o-lum" for="s-lum">× 1,00</output></label>
+            <input type="range" id="s-lum" min="0.3" max="1" step="0.05" value="1" disabled>
+          </div>
+          <div class="slider">
+            <label for="s-blur"><span>Flou</span><output id="o-blur" for="s-blur">0,0 px</output></label>
+            <input type="range" id="s-blur" min="0" max="3" step="0.1" value="0" disabled>
+          </div>
+          <div class="slider">
+            <label for="s-noise"><span>Bruit</span><output id="o-noise" for="s-noise">σ 0</output></label>
+            <input type="range" id="s-noise" min="0" max="30" step="1" value="0" disabled>
+          </div>
+          <div class="sim-actions">
+            <button type="button" class="btn primary" id="preset" disabled>Appareil du pipeline</button>
+            <button type="button" class="btn" id="reset" disabled>Réinitialiser</button>
+          </div>
+        </div>
+        <div>
+          <p class="gauge-title">Écart à la référence d'entraînement</p>
+          <div class="gauge" id="g-lum">
+            <div class="gauge-head"><span>Luminosité</span><output>—</output></div>
+            <div class="gauge-track"><div class="gauge-zone"></div><div class="gauge-tick center" style="left:50%"></div><div class="gauge-marker" hidden></div></div>
+          </div>
+          <div class="gauge" id="g-con">
+            <div class="gauge-head"><span>Contraste</span><output>—</output></div>
+            <div class="gauge-track"><div class="gauge-zone"></div><div class="gauge-tick center" style="left:50%"></div><div class="gauge-marker" hidden></div></div>
+            <div class="gauge-scale"><span>−3 σ</span><span>référence</span><span>+3 σ</span></div>
+          </div>
+          <p class="ood" id="ood">Zone claire : écart toléré pour une image.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Colonne droite : la notice -->
+  <div class="col col-notice">
+    <aside class="panel" aria-labelledby="t-notice">
+      <div class="notice-head">
+        <h2 id="t-notice">Notice de <span id="n-name">…</span></h2>
+        <p id="n-sub">Lecture de la notice…</p>
+      </div>
+      <div class="leaflet">
+        <section>
+          <h3>Indications</h3>
+          <p>Classer une coupe d'IRM cérébrale (jpg ou png) en 4 classes. Usage pédagogique uniquement.</p>
+        </section>
+        <section>
+          <h3>Composition</h3>
+          <p id="n-compo">…</p>
+        </section>
+        <section>
+          <h3>Porte de qualité</h3>
+          <table class="gate" id="n-gate"><tbody><tr><td>…</td></tr></tbody></table>
+          <p id="n-gate-rule" class="gate-rule"></p>
+        </section>
+        <section aria-live="polite">
+          <h3 class="watch">
+            <svg viewBox="0 0 12 10" aria-hidden="true"><path d="M0 0h12L6 10z"/></svg>Surveillance
+            <span class="sr-only">(surveillance supplémentaire)</span>
+          </h3>
+          <dl class="counters" id="n-counters"></dl>
+          <dl class="classes" id="n-classes" aria-label="Analyses par classe prédite par le champion"></dl>
+          <div class="rate" id="n-rate">
+            <div class="rate-head"><span>Taux de désaccord</span><strong id="n-rate-val">—</strong></div>
+            <div class="rate-track"><div class="rate-fill" id="n-rate-fill" style="width:0"></div><div class="rate-limit" id="n-rate-limit"></div></div>
+            <p class="rate-note" id="n-rate-note"></p>
+          </div>
+          <p class="batch" id="n-batch"></p>
+        </section>
+        <section>
+          <h3>Effets indésirables</h3>
+          <p id="n-effects">…</p>
+        </section>
+        <section>
+          <h3>Contre-indications</h3>
+          <ul>
+            <li><strong>Pas un outil de diagnostic médical :</strong> aucune validation clinique, aucune autorisation.</li>
+            <li>Images d'un autre appareil IRM : la luminosité et le contraste dérivent, les réponses ne sont plus garanties.</li>
+            <li id="biais">Biais de source : les IRM « pas de tumeur » viennent d'un autre jeu de données (Br35H) que les IRM avec tumeur.</li>
+            <li id="n-hardest">…</li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="legal">
+  <span>Projet pédagogique MLOps. <strong>Ce n'est pas un outil de diagnostic médical.</strong></span>
+  <span id="footer-version">version …</span>
+</footer>
+
+<script>
+"use strict";
+const CLASSES = ["glioma", "meningioma", "notumor", "pituitary"];
+const NAME = { glioma: "Gliome", meningioma: "Méningiome", notumor: "Pas de tumeur", pituitary: "Tumeur hypophysaire" };
+const SHORT = { glioma: "Gliome", meningioma: "Méningiome", notumor: "Pas de tumeur", pituitary: "Hypophyse" };
+const COLOR = { glioma: "var(--glioma)", meningioma: "var(--meningioma)", notumor: "var(--notumor)", pituitary: "var(--pituitary)" };
+const MODEL = {
+  mobilenet: { name: "MobileNetV2", compo: "MobileNetV2 pré-entraîné (ImageNet), réentraîné en entier sur les IRM" },
+  cnn: { name: "CNN", compo: "Petit réseau convolutif entraîné de zéro" },
+};
+const lotText = () => (state.info ? ` · lot ${esc(state.info.version)}` : "");
+const ROLE = { champion: "Champion", challenger: "Challenger" };
+
+const $ = (id) => document.getElementById(id);
+const fr = (x, d = 0) => x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 0) => fr(x * 100, d) + " %";
+// une confiance de 0,9998 ne doit pas s'afficher « 100,0 % » : aucun modèle n'est certain
+const confPct = (x) => (x >= 0.9995 ? "> 99,9\u202f%" : pct(x, 1));
+const modelName = (m) => (MODEL[m] ? MODEL[m].name : m);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ICON = {
+  check: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',
+  cross: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+  warn: '<svg viewBox="0 0 20 20" fill="none" stroke="#D2452B" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l8 14.5H2z"/><path d="M10 8v4.2M10 14.6v.1" stroke-linecap="round"/></svg>',
+};
+
+const state = {
+  info: null,
+  metrics: null,
+  current: null,      // { blob, name, truth, source, result, base: {gray, w, h} }
+  history: [],        // les 6 dernières analyses journalisées
+  session: [],        // stats de toutes les analyses journalisées de la séance
+  simTimer: 0,
+  simCtrl: null,
+};
+
+/* ---------------- Étiquettes ---------------- */
+function labelHTML(role, res, truth) {
+  const reg = state.info ? state.info.registre : {};
+  const model = res ? res.modele : reg[role];
+  const roleLine = role === "champion"
+    ? `Champion · ${esc(modelName(model) || "…")}`
+    : `Challenger · ${esc(modelName(model) || "…")} · en ombre`;
+  if (!res) {
+    return `<article class="label is-empty" aria-label="${ROLE[role]}">
+      <div class="band">Déposez une IRM ou choisissez un exemple</div>
+      <div class="label-body"><p class="role">${roleLine}</p>
+        <div class="conf"><strong>—</strong><span>confiance</span></div>
+        <ul class="bars">${CLASSES.map((c) => barHTML(c, null, false)).join("")}</ul>
+        ${axisHTML()}</div>
+      <p class="small-print"><span>latence —${lotText()}</span></p></article>`;
+  }
+  const verdict = truth ? (res.classe === truth ? "juste" : "faux") : null;
+  return `<article class="label" style="--c:${COLOR[res.classe]}" aria-label="${ROLE[role]} : ${NAME[res.classe]}">
+    <div class="band">${NAME[res.classe]}</div>
+    <div class="label-body"><p class="role">${roleLine}</p>
+      <div class="conf"><strong>${confPct(res.confiance)}</strong><span>confiance</span></div>
+      <ul class="bars">${CLASSES.map((c) => barHTML(c, res.probabilites[c], c === res.classe)).join("")}</ul>
+      ${axisHTML()}</div>
+    <p class="small-print"><span>latence ${fr(res.latence_ms ?? 0, 2)} ms${lotText()}</span>
+      ${verdict ? `<span>vraie classe : ${SHORT[truth]} → <span class="verdict">${verdict}</span></span>` : ""}</p>
+  </article>`;
+}
+function barHTML(c, p, top) {
+  return `<li class="bar${top ? " is-top" : ""}" style="--c:${COLOR[c]}"><span>${SHORT[c]}</span><output>${p == null ? "—" : pct(p)}</output>
+    <span class="track"><span class="fill" data-w="${((p || 0) * 100).toFixed(1)}"></span></span></li>`;
+}
+function axisHTML() { return `<div class="axis" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></div>`; }
+
+function renderLabels(data) {
+  const truth = state.current ? state.current.truth : null;
+  const box = $("labels");
+  // Met à jour les barres existantes quand la classe ne change pas : les barres glissent au lieu de clignoter.
+  box.innerHTML = labelHTML("champion", data && data.champion, truth) + labelHTML("challenger", data && data.challenger, truth);
+  requestAnimationFrame(() => box.querySelectorAll(".fill").forEach((f) => { f.style.width = f.dataset.w + "%"; }));
+}
+function updateLabels(data) {
+  // Même structure qu'avant : on ne remplace que le contenu, pour que les barres glissent.
+  const box = $("labels");
+  const labels = box.querySelectorAll(".label:not(.is-empty)");
+  if (labels.length !== 2) { renderLabels(data); return; }
+  const truth = state.current ? state.current.truth : null;
+  ["champion", "challenger"].forEach((role, i) => {
+    const res = data[role], el = labels[i];
+    el.style.setProperty("--c", COLOR[res.classe]);
+    el.setAttribute("aria-label", `${ROLE[role]} : ${NAME[res.classe]}`);
+    el.querySelector(".band").textContent = NAME[res.classe];
+    el.querySelector(".conf strong").textContent = confPct(res.confiance);
+    el.querySelectorAll(".bar").forEach((bar, k) => {
+      const c = CLASSES[k], p = res.probabilites[c];
+      bar.classList.toggle("is-top", c === res.classe);
+      bar.querySelector(".fill").style.width = (p * 100).toFixed(1) + "%";
+      bar.querySelector("output").textContent = pct(p);
     });
-  </script>
+    const verdict = truth ? (res.classe === truth ? "juste" : "faux") : null;
+    el.querySelector(".small-print").innerHTML = `<span>latence ${fr(res.latence_ms ?? 0, 2)} ms${lotText()}</span>` +
+      (verdict ? `<span>vraie classe : ${SHORT[truth]} → <span class="verdict">${verdict}</span></span>` : "");
+  });
+}
+function setBusy(on) { $("labels").querySelectorAll(".label").forEach((l) => l.classList.toggle("is-busy", on)); }
+
+/* ---------------- Accord / interaction ---------------- */
+function renderAgreement(data, simulated) {
+  const box = $("agreement");
+  if (!data) {
+    box.innerHTML = `<p class="hint" style="padding-top:12px">Chaque image passe par les deux modèles : le champion répond, le challenger tourne en ombre et sert de témoin.</p>`;
+    return;
+  }
+  const a = data.champion.classe, b = data.challenger.classe;
+  if (data.accord) {
+    box.innerHTML = `<p class="agree-line">${ICON.check}Les deux modèles sont d'accord : ${NAME[a]}.${simulated ? '<span class="sim-tag">image simulée, non journalisée</span>' : ""}</p>`;
+  } else {
+    const m = state.metrics || {};
+    const seuil = state.info ? state.info.surveillance.max_disagreement : 0.2;
+    const why = simulated
+      ? `En production, ce désaccord serait journalisé et compterait dans le signal de surveillance (seuil ${pct(seuil)}).`
+      : `Ce désaccord est journalisé et compte dans le signal de surveillance : taux actuel ${pct(m.taux_desaccord || 0)}, seuil ${pct(seuil)}.`;
+    box.innerHTML = `<div class="interaction" role="status"><b>${ICON.warn}Interaction : les deux modèles ne sont pas d'accord</b>
+      <p>Champion : ${NAME[a]} · Challenger : ${NAME[b]}. ${why}</p></div>`;
+  }
+}
+
+/* ---------------- Jauge de dérive ---------------- */
+function renderGauge(image) {
+  const info = state.info;
+  const limit = image && image.seuil_sigma != null ? image.seuil_sigma : (info ? info.surveillance.image_threshold : 2);
+  const span = 3;
+  [["g-lum", "luminosite", "brightness"], ["g-con", "contraste", "contrast"]].forEach(([id, key, refKey]) => {
+    const g = $(id), out = g.querySelector("output"), marker = g.querySelector(".gauge-marker");
+    const zone = g.querySelector(".gauge-zone");
+    const half = Math.min(limit / span, 1) * 50;
+    zone.style.left = (50 - half) + "%"; zone.style.right = (50 - half) + "%";
+    if (!image || !info || !info.reference) { out.textContent = "—"; marker.hidden = true; g.classList.remove("is-out"); return; }
+    const ref = info.reference[refKey];
+    const z = (image[key] - ref.mean) / ref.std;
+    const clamped = Math.max(-span, Math.min(span, z));
+    marker.hidden = false;
+    marker.style.left = (50 + (clamped / span) * 50) + "%";
+    g.classList.toggle("is-out", Math.abs(z) > limit);
+    out.textContent = (z >= 0 ? "+" : "−") + fr(Math.abs(z), 2) + " σ";
+  });
+  const ood = $("ood");
+  if (!image || image.hors_distribution == null) {
+    ood.className = "ood";
+    ood.innerHTML = `Zone claire : écart toléré pour une image (± ${fr(limit, 1)} σ).`;
+  } else if (image.hors_distribution) {
+    ood.className = "ood is-out";
+    ood.innerHTML = `<strong>Hors distribution</strong> : écart de plus de ${fr(limit, 1)} σ aux images d'entraînement, réponses non fiables.`;
+  } else {
+    ood.className = "ood";
+    ood.innerHTML = `Dans la zone de référence (± ${fr(limit, 1)} σ). Une dérive se juge sur un lot : voir Surveillance.`;
+  }
+}
+
+/* ---------------- Notice ---------------- */
+function renderNotice() {
+  const info = state.info;
+  if (!info) return;
+  const reg = info.registre, champ = reg.champion, m = info.modeles[champ] || {};
+  $("version-chip").textContent = "version " + info.version;
+  $("footer-version").textContent = `version ${info.version} · champion ${modelName(champ)}, challenger ${modelName(reg.challenger)}`;
+  $("n-name").textContent = modelName(champ);
+  $("n-sub").textContent = `Modèle champion · ${champ}.onnx · choisi par la porte de qualité (${reg.critere === "macro_f1" ? "macro-F1" : reg.critere} ${fr(reg.scores[champ], 3)})`;
+  const parts = [MODEL[champ] ? MODEL[champ].compo : champ];
+  if (m.n_params) parts.push(`${fr(m.n_params)} paramètres`);
+  if (m.taille_mo != null) parts.push(`ONNX ${fr(m.taille_mo, 2)} Mo`);
+  if (m.latence_ms != null) parts.push(`${fr(m.latence_ms, 2)} ms par image (CPU)`);
+  $("n-compo").textContent = parts.join(" · ");
+
+  const gate = info.porte_de_qualite;
+  const rows = [champ, reg.challenger].map((name) => {
+    const mm = info.modeles[name] || {};
+    const okR = mm.tumor_recall >= gate.min_tumor_recall, okF = mm.macro_f1 >= gate.min_macro_f1;
+    const ok = okR && okF;
+    return `<tr><td>${modelName(name)} <span style="color:var(--ink-3)">${name === champ ? "champion" : "challenger"}</span></td>
+      <td class="${okR ? "" : "fail"}">${fr(mm.tumor_recall, 3)}</td><td class="${okF ? "" : "fail"}">${fr(mm.macro_f1, 3)}</td>
+      <td><span class="pass-word">${ok ? ICON.check + "passe" : ICON.cross + "échoue"}</span></td></tr>`;
+  }).join("");
+  $("n-gate").innerHTML = `<thead><tr><th scope="col">Modèle</th><th scope="col">Rappel tumeurs<br>≥ ${fr(gate.min_tumor_recall, 2)}</th>
+    <th scope="col">Macro-F1<br>≥ ${fr(gate.min_macro_f1, 2)}</th><th scope="col"><span class="sr-only">Verdict</span></th></tr></thead><tbody>${rows}</tbody>`;
+  $("n-gate-rule").textContent = "Champion : meilleur macro-F1 parmi les modèles qui passent (seuils de params.yaml).";
+  if (m.tumeurs_manquees != null) {
+    $("n-effects").textContent = `Sur ${fr(m.n_test || 0)} IRM de test : ${fr(m.tumeurs_manquees)} tumeurs manquées, ${fr(m.fausses_alertes)} fausse${m.fausses_alertes > 1 ? "s" : ""} alerte${m.fausses_alertes > 1 ? "s" : ""}${m.fausses_alertes === 0 ? " (voir Biais de source)" : ""}. Exactitude ${pct(m.accuracy, 1)}.`;
+  }
+  if (m.recall_par_classe) {
+    const [worst, r] = Object.entries(m.recall_par_classe).sort((a, b) => a[1] - b[1])[0];
+    $("n-hardest").textContent = `Classe la plus difficile : ${NAME[worst].toLowerCase()} (rappel ${fr(r, 2)}) ; une erreur y est plus probable.`;
+  }
+  const d = info.derive_simulee;
+  if (d) $("preset").title = `Réglages de params.yaml (étape simulate_drift) : luminosité × ${fr(d.brightness, 2)}, flou ${fr(d.blur_radius, 1)} px, bruit σ ${fr(d.noise_std)}`;
+  renderGauge(state.current && state.current.result ? state.current.result.image : null);
+}
+
+function renderSurveillance() {
+  const m = state.metrics || {}, info = state.info;
+  const total = m.total || 0;
+  $("n-counters").innerHTML =
+    [["Analyses", total], ["Désaccords", m.desaccords || 0], ["Refusées", m.erreurs || 0]]
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${fr(v)}</dd></div>`).join("");
+  $("n-classes").innerHTML =
+    CLASSES.map((c) => `<div style="--c:${COLOR[c]}"><dt><i></i>${SHORT[c]}</dt><dd>${fr(m[c] || 0)}</dd></div>`).join("");
+  const limit = info ? info.surveillance.max_disagreement : 0.2;
+  const rate = m.taux_desaccord || 0;
+  $("n-rate-val").textContent = total ? pct(rate) : "—";
+  $("n-rate-fill").style.width = Math.min(rate, 1) * 100 + "%";
+  $("n-rate-limit").style.left = limit * 100 + "%";
+  const over = total > 0 && rate > limit;
+  $("n-rate").classList.toggle("is-over", over);
+  $("n-rate-note").textContent = over
+    ? `Au-dessus du seuil de ${pct(limit)} : alerte, les modèles divergent.`
+    : `Seuil d'alerte : ${pct(limit)} (params.yaml). Compteurs de ce serveur depuis son démarrage.`;
+
+  const batch = $("n-batch");
+  if (!info || !info.reference || !state.session.length) {
+    batch.className = "batch";
+    batch.textContent = `Dérive du lot : calculée sur les analyses de la séance (seuil ${fr(info ? info.surveillance.drift_threshold : 0.5, 1)} σ sur la moyenne).`;
+    return;
+  }
+  const ref = info.reference, n = state.session.length;
+  const mean = (k) => state.session.reduce((s, x) => s + x[k], 0) / n;
+  const zl = Math.abs(mean("luminosite") - ref.brightness.mean) / ref.brightness.std;
+  const zc = Math.abs(mean("contraste") - ref.contrast.mean) / ref.contrast.std;
+  const th = info.surveillance.drift_threshold;
+  const out = zl > th || zc > th;
+  const enough = n >= 5;
+  batch.className = "batch" + (out && enough ? " is-out" : "");
+  batch.innerHTML = `Dérive du lot de la séance (${n} analyse${n > 1 ? "s" : ""}) : luminosité <strong>${fr(zl, 2)} σ</strong>, contraste <strong>${fr(zc, 2)} σ</strong>, seuil ${fr(th, 1)} σ. ` +
+    (!enough ? `${out ? "Écart au-dessus du seuil" : "Écart sous le seuil"}, mais ${n} analyse${n > 1 ? "s" : ""} : trop peu pour conclure (5 minimum).`
+      : out ? "<strong>Dérive détectée.</strong>" : "Pas de dérive.");
+}
+
+/* ---------------- Plateau d'exemples ---------------- */
+function renderTray(list) {
+  const groups = [["test", "Jeu de test, 2 par classe"], ["nouvel_appareil", "Nouvel appareil IRM (dérive du pipeline)"]];
+  $("tray-root").innerHTML = groups.map(([src, title]) => {
+    const items = list.filter((e) => e.source === src);
+    if (!items.length) return "";
+    return `<div class="tray-group"><p>${title}</p><div class="tray">${items.map((e) =>
+      `<button type="button" class="thumb" style="--c:${COLOR[e.classe] || "var(--line)"}" data-url="${esc(e.url)}" data-name="${esc(e.nom)}"
+         data-truth="${esc(e.classe || "")}" data-source="${esc(e.source)}" aria-pressed="false"
+         aria-label="${esc((NAME[e.classe] || "Inconnu") + ", " + (src === "test" ? "jeu de test" : "nouvel appareil") + " (" + e.nom + ")")}"
+         title="${esc((NAME[e.classe] || "") + " · " + e.nom)}"><img src="${esc(e.url)}" alt="" loading="lazy" width="62" height="62"></button>`).join("")}</div></div>`;
+  }).join("");
+}
+$("tray-root").addEventListener("click", async (ev) => {
+  const t = ev.target.closest(".thumb");
+  if (!t) return;
+  try {
+    const r = await fetch(t.dataset.url);
+    if (!r.ok) throw new Error();
+    await analyse(await r.blob(), t.dataset.name, t.dataset.truth || null, t.dataset.source);
+  } catch { showError("Exemple introuvable sur le serveur."); }
+});
+function markTray() {
+  document.querySelectorAll(".thumb").forEach((t) => t.setAttribute("aria-pressed",
+    String(!!state.current && state.current.source !== "upload" && t.dataset.name === state.current.name)));
+}
+
+/* ---------------- Image courante, dépôt ---------------- */
+function showError(msg) { $("drop-error").textContent = msg || ""; }
+
+async function loadGray(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, w, h);
+    const px = ctx.getImageData(0, 0, w, h).data, gray = new Float32Array(w * h);
+    for (let i = 0; i < gray.length; i++) gray[i] = px[4 * i] * 0.299 + px[4 * i + 1] * 0.587 + px[4 * i + 2] * 0.114;
+    return { gray, w, h };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function drawPreview(gray, w, h) {
+  let cv = $("preview").querySelector("canvas");
+  if (!cv) { $("preview").innerHTML = ""; cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true"); $("preview").appendChild(cv); }
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d"), data = ctx.createImageData(w, h);
+  for (let i = 0; i < gray.length; i++) {
+    const v = gray[i] < 0 ? 0 : gray[i] > 255 ? 255 : gray[i];
+    data.data[4 * i] = data.data[4 * i + 1] = data.data[4 * i + 2] = v; data.data[4 * i + 3] = 255;
+  }
+  ctx.putImageData(data, 0, 0);
+  return cv;
+}
+
+function setDropText() {
+  const cur = state.current;
+  if (!cur) return;
+  const truth = cur.truth ? `<p class="truth">Vraie classe : ${NAME[cur.truth]} · ${cur.source === "test" ? "jeu de test" : "nouvel appareil"}</p>` : "";
+  $("drop-text").innerHTML = `<b class="fname" title="${esc(cur.name)}">${esc(cur.name)}</b>Cliquer ou glisser pour changer d'image${truth}`;
+}
+
+async function postCompare(blob, name, journal, signal) {
+  const fd = new FormData();
+  fd.append("image", blob, name);
+  const r = await fetch(journal ? "/compare" : "/compare?journal=0", { method: "POST", body: fd, signal });
+  const body = await r.json().catch(() => ({ erreur: "réponse illisible du serveur" }));
+  if (!r.ok) throw new Error(body.erreur || "erreur du serveur");
+  return body;
+}
+
+async function analyse(blob, name, truth, source) {
+  showError("");
+  if (!/\.(jpe?g|png)$/i.test(name)) { showError(`« ${name} » n'est pas accepté : choisissez une image jpg, jpeg ou png.`); return; }
+  if (blob.size > 5 * 1024 * 1024) { showError(`« ${name} » dépasse 5 Mo : choisissez une image plus légère.`); return; }
+  cancelSim();
+  setBusy(true);
+  try {
+    const data = await postCompare(blob, name, true);
+    let base = null;
+    try { base = await loadGray(blob); } catch { /* aperçu impossible : l'analyse reste valable */ }
+    state.current = { blob, name, truth, source, result: data, base };
+    resetSliders();
+    if (base) drawPreview(base.gray, base.w, base.h);
+    setDropText();
+    renderLabels(data);
+    renderAgreement(data, false);
+    renderGauge(data.image);
+    announce(data);
+    if (matchMedia("(max-width: 820px)").matches) {
+      $("labels").closest(".labels-wrap").scrollIntoView({ block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+    pushHistory();
+    state.session.push({ luminosite: data.image.luminosite, contraste: data.image.contraste });
+    enableSim(!!base);
+    markTray();
+    await refreshMetrics();
+    renderAgreement(data, false);
+  } catch (e) {
+    showError(`« ${name} » n'a pas pu être analysé (${e.message}).`);
+  } finally { setBusy(false); }
+}
+
+function announce(data) {
+  const c = data.champion, h = data.challenger;
+  $("live").textContent = `Champion ${modelName(c.modele)} : ${NAME[c.classe]}, ${pct(c.confiance)}. ` +
+    `Challenger ${modelName(h.modele)} : ${NAME[h.classe]}, ${pct(h.confiance)}. ` +
+    (data.accord ? "Les deux modèles sont d'accord." : "Les deux modèles ne sont pas d'accord.");
+}
+
+const drop = $("drop"), file = $("file");
+file.addEventListener("change", () => { const f = file.files[0]; if (f) analyse(f, f.name, null, "upload"); file.value = ""; });
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("is-over")));
+drop.addEventListener("drop", (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f) analyse(f, f.name, null, "upload");
+});
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => e.preventDefault());
+
+/* ---------------- Historique ---------------- */
+function pushHistory() {
+  const cur = state.current;
+  if (!cur.thumb) cur.thumb = URL.createObjectURL(cur.blob);
+  state.history = [cur, ...state.history.filter((h) => h !== cur)];
+  state.history.slice(6).forEach((h) => { if (h.thumb) URL.revokeObjectURL(h.thumb); h.thumb = null; });
+  state.history = state.history.slice(0, 6);
+  renderHistory();
+}
+function renderHistory() {
+  $("history-empty").hidden = state.history.length > 0;
+  $("history").innerHTML = state.history.map((h, i) => {
+    const c = h.result.champion.classe;
+    return `<li><button type="button" data-i="${i}" aria-current="${h === state.current}"
+      aria-label="${esc(h.name)} : ${NAME[c]}, ${h.result.accord ? "accord" : "désaccord"}. Rouvrir cette analyse">
+      <img src="${h.thumb}" alt="" style="--c:${COLOR[c]}"><span><b>${SHORT[c]}</b>
+      <span class="${h.result.accord ? "" : "clash"}">${h.result.accord ? "accord" : "désaccord"}</span></span></button></li>`;
+  }).join("");
+}
+$("history").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-i]");
+  if (!b) return;
+  const h = state.history[+b.dataset.i];
+  cancelSim();
+  state.current = h;
+  resetSliders();
+  if (h.base) drawPreview(h.base.gray, h.base.w, h.base.h);
+  setDropText();
+  renderLabels(h.result);
+  renderAgreement(h.result, false);
+  renderGauge(h.result.image);
+  announce(h.result);
+  enableSim(!!h.base);
+  markTray();
+  renderHistory();
+});
+
+/* ---------------- Simulateur « nouvel appareil IRM » ---------------- */
+// Mêmes transformations que src/simulate_drift.py : luminosité, puis flou gaussien, puis bruit gaussien.
+const sl = { lum: $("s-lum"), blur: $("s-blur"), noise: $("s-noise") };
+function sliderValues() { return { lum: +sl.lum.value, blur: +sl.blur.value, noise: +sl.noise.value }; }
+function showSliderValues() {
+  const v = sliderValues();
+  $("o-lum").textContent = "× " + fr(v.lum, 2);
+  $("o-blur").textContent = fr(v.blur, 1) + " px";
+  $("o-noise").textContent = "σ " + fr(v.noise);
+}
+function resetSliders() { sl.lum.value = 1; sl.blur.value = 0; sl.noise.value = 0; showSliderValues(); }
+function enableSim(on) {
+  Object.values(sl).forEach((s) => { s.disabled = !on; });
+  $("preset").disabled = $("reset").disabled = !on;
+}
+
+function boxesForGauss(sigma, n) {
+  const wIdeal = Math.sqrt((12 * sigma * sigma) / n + 1);
+  let wl = Math.floor(wIdeal); if (wl % 2 === 0) wl--;
+  const m = Math.round((12 * sigma * sigma - n * wl * wl - 4 * n * wl - 3 * n) / (-4 * wl - 4));
+  return Array.from({ length: n }, (_, i) => (i < m ? wl : wl + 2));
+}
+function boxBlur1D(src, dst, w, h, r, horizontal) {
+  const n = horizontal ? w : h, lines = horizontal ? h : w, step = horizontal ? 1 : w, lineStep = horizontal ? w : 1;
+  const inv = 1 / (2 * r + 1);
+  for (let l = 0; l < lines; l++) {
+    const base = l * lineStep;
+    let acc = 0;
+    for (let k = -r; k <= r; k++) acc += src[base + Math.min(Math.max(k, 0), n - 1) * step];
+    for (let i = 0; i < n; i++) {
+      dst[base + i * step] = acc * inv;
+      acc += src[base + Math.min(i + r + 1, n - 1) * step] - src[base + Math.max(i - r, 0) * step];
+    }
+  }
+}
+function gaussBlur(a, w, h, sigma) {
+  const tmp = new Float32Array(a.length);
+  for (const box of boxesForGauss(sigma, 3)) {
+    const r = (box - 1) / 2;
+    if (r < 1) continue;
+    boxBlur1D(a, tmp, w, h, r, true);
+    boxBlur1D(tmp, a, w, h, r, false);
+  }
+}
+function rng(seed) { // mulberry32 : bruit reproductible, il ne change pas quand on bouge un autre curseur
+  return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function degrade(base, v) {
+  const out = new Float32Array(base.gray.length);
+  for (let i = 0; i < out.length; i++) out[i] = Math.min(255, base.gray[i] * v.lum);
+  if (v.blur > 0) gaussBlur(out, base.w, base.h, v.blur);
+  if (v.noise > 0) {
+    const rand = rng(42);
+    for (let i = 0; i < out.length; i += 2) {
+      const u = rand() || 1e-9, t = 2 * Math.PI * rand(), r = v.noise * Math.sqrt(-2 * Math.log(u));
+      out[i] += r * Math.cos(t);
+      if (i + 1 < out.length) out[i + 1] += r * Math.sin(t);
+    }
+  }
+  return out;
+}
+function isNeutral(v) { return v.lum === 1 && v.blur === 0 && v.noise === 0; }
+function cancelSim() { clearTimeout(state.simTimer); if (state.simCtrl) state.simCtrl.abort(); state.simCtrl = null; }
+
+function onSlider() {
+  showSliderValues();
+  const cur = state.current;
+  if (!cur || !cur.base) return;
+  const v = sliderValues();
+  const out = degrade(cur.base, v);
+  const cv = drawPreview(out, cur.base.w, cur.base.h);
+  cancelSim();
+  if (isNeutral(v)) { // retour à l'image d'origine : on réaffiche l'analyse journalisée
+    updateLabels(cur.result); renderAgreement(cur.result, false); renderGauge(cur.result.image); setBusy(false);
+    return;
+  }
+  state.simTimer = setTimeout(() => {
+    const ctrl = new AbortController(); state.simCtrl = ctrl;
+    setBusy(true);
+    cv.toBlob(async (blob) => {
+      try {
+        const data = await postCompare(blob, "simulation.png", false, ctrl.signal);
+        if (ctrl.signal.aborted) return;
+        updateLabels(data); renderAgreement(data, true); renderGauge(data.image);
+        setBusy(false);
+      } catch (e) {
+        if (e.name !== "AbortError") { setBusy(false); showError(`La simulation a échoué (${e.message}).`); }
+      }
+    }, "image/png");
+  }, 150);
+}
+Object.values(sl).forEach((s) => s.addEventListener("input", onSlider));
+Object.values(sl).forEach((s) => s.addEventListener("change", () => {
+  // annonce la nouvelle réponse aux lecteurs d'écran une fois le curseur relâché
+  setTimeout(() => { const lbl = $("labels").querySelectorAll(".band"); if (lbl.length === 2)
+    $("live").textContent = `Simulation : champion ${lbl[0].textContent}, challenger ${lbl[1].textContent}.`; }, 600);
+}));
+$("reset").addEventListener("click", () => { resetSliders(); onSlider(); });
+$("preset").addEventListener("click", () => {
+  const d = state.info && state.info.derive_simulee;
+  if (!d) return;
+  sl.lum.value = d.brightness; sl.blur.value = d.blur_radius; sl.noise.value = d.noise_std;
+  onSlider();
+});
+
+/* ---------------- Démarrage ---------------- */
+async function refreshMetrics() {
+  try { state.metrics = await (await fetch("/metrics")).json(); } catch { /* garde les anciens compteurs */ }
+  renderSurveillance();
+}
+async function boot() {
+  renderLabels(null);
+  renderAgreement(null);
+  renderGauge(null);
+  renderHistory();
+  showSliderValues();
+  const [info, ex] = await Promise.allSettled([fetch("/info").then((r) => r.json()), fetch("/exemples").then((r) => r.json())]);
+  if (info.status === "fulfilled") { state.info = info.value; renderNotice(); renderLabels(null); }
+  else $("n-sub").textContent = "Notice indisponible : /info ne répond pas.";
+  if (ex.status === "fulfilled" && ex.value.length) renderTray(ex.value);
+  else $("tray-root").innerHTML = '<p class="hint">Aucun exemple sur ce serveur.</p>';
+  await refreshMetrics();
+}
+boot();
+</script>
 </body>
 </html>

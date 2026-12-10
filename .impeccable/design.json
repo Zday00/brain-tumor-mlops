@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T23:20:00+00:00",
+  "title": "Design System: IRM · Tumeurs cérébrales",
+  "extensions": {
+    "colorMeta": {
+      "teal": {
+        "role": "primary",
+        "displayName": "Box Teal",
+        "canonical": "#0B5D6B",
+        "oklch": "oklch(44.1% 0.074 213.1)",
+        "tonalRamp": [
+          "#030D10",
+          "#002C36",
+          "#004B58",
+          "#296B79",
+          "#578C97",
+          "#83ADB7",
+          "#AED0D8",
+          "#E7F0F3"
+        ]
+      },
+      "teal-deep": {
+        "role": "primary",
+        "displayName": "Deep Box Teal",
+        "canonical": "#084852",
+        "oklch": "oklch(37.0% 0.061 211.3)",
+        "tonalRamp": [
+          "#030D10",
+          "#002C34",
+          "#0D4A54",
+          "#3B6972",
+          "#638A92",
+          "#8BACB2",
+          "#B4CFD4",
+          "#E8F0F2"
+        ]
+      },
+      "teal-tint": {
+        "role": "primary",
+        "displayName": "Teal Wash",
+        "canonical": "#E3EFF0",
+        "oklch": "oklch(94.3% 0.013 202.9)",
+        "tonalRamp": [
+          "#0A0B0B",
+          "#222626",
+          "#3E4344",
+          "#5C6363",
+          "#7C8485",
+          "#9EA7A8",
+          "#C1CCCC",
+          "#EBEFF0"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Coated Board",
+        "canonical": "#F4F6F5",
+        "oklch": "oklch(97.1% 0.002 165.1)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242525",
+          "#414242",
+          "#606161",
+          "#818382",
+          "#A4A5A5",
+          "#C8C9C9",
+          "#EEEFEE"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#13212B",
+        "oklch": "oklch(24.0% 0.027 240.4)",
+        "tonalRamp": [
+          "#080C0F",
+          "#192731",
+          "#37444E",
+          "#57636C",
+          "#79848C",
+          "#9DA7AE",
+          "#C2CAD0",
+          "#ECEFF1"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#33444D",
+        "oklch": "oklch(37.6% 0.027 231.4)",
+        "tonalRamp": [
+          "#080C0E",
+          "#19272E",
+          "#34454E",
+          "#54646C",
+          "#77858C",
+          "#9BA7AE",
+          "#C1CBD0",
+          "#ECEFF0"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#4E5E66",
+        "oklch": "oklch(47.1% 0.024 229.5)",
+        "tonalRamp": [
+          "#090C0D",
+          "#1D272C",
+          "#37444B",
+          "#54646C",
+          "#77858C",
+          "#9BA7AD",
+          "#C1CBD0",
+          "#ECEFF0"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#D5DBD9",
+        "oklch": "oklch(88.6% 0.007 174.4)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#232625",
+          "#404342",
+          "#5F6261",
+          "#7F8382",
+          "#A1A6A5",
+          "#C5CBC9",
+          "#EDEFEE"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#9DB0B4",
+        "oklch": "oklch(74.4% 0.022 211.8)",
+        "tonalRamp": [
+          "#090C0C",
+          "#1F2728",
+          "#3A4446",
+          "#576467",
+          "#768689",
+          "#96A9AD",
+          "#BBCDD1",
+          "#E9F0F1"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track",
+        "canonical": "#E3E8E6",
+        "oklch": "oklch(92.7% 0.006 170.4)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242525",
+          "#404342",
+          "#5F6261",
+          "#808382",
+          "#A2A6A4",
+          "#C6CAC8",
+          "#EDEFEE"
+        ]
+      },
+      "image-well": {
+        "role": "neutral",
+        "displayName": "Image Well",
+        "canonical": "#1B2328",
+        "oklch": "oklch(25.1% 0.015 235.6)",
+        "tonalRamp": [
+          "#090C0D",
+          "#1E262B",
+          "#3C4348",
+          "#5B6267",
+          "#7D8388",
+          "#A0A6AA",
+          "#C5CACD",
+          "#EDEFF0"
+        ]
+      },
+      "glioma": {
+        "role": "secondary",
+        "displayName": "Glioma Vermillion",
+        "canonical": "#D2452B",
+        "oklch": "oklch(58.7% 0.182 32.7)",
+        "tonalRamp": [
+          "#170503",
+          "#4E0000",
+          "#7A1704",
+          "#A9301A",
+          "#D74E35",
+          "#F57D65",
+          "#FFA993",
+          "#FFE5DD"
+        ]
+      },
+      "meningioma": {
+        "role": "secondary",
+        "displayName": "Meningioma Blue",
+        "canonical": "#2F6FB3",
+        "oklch": "oklch(53.4% 0.125 252.4)",
+        "tonalRamp": [
+          "#040C15",
+          "#00254B",
+          "#114375",
+          "#2763A2",
+          "#4D85C4",
+          "#79A9DF",
+          "#A6CDFA",
+          "#E4F0FE"
+        ]
+      },
+      "notumor": {
+        "role": "secondary",
+        "displayName": "No-Tumour Green",
+        "canonical": "#2E8B57",
+        "oklch": "oklch(56.9% 0.119 154.9)",
+        "tonalRamp": [
+          "#040E07",
+          "#002F14",
+          "#05502B",
+          "#1F7345",
+          "#419664",
+          "#72B78A",
+          "#A0D9B3",
+          "#E2F4E7"
+        ]
+      },
+      "pituitary": {
+        "role": "secondary",
+        "displayName": "Pituitary Violet",
+        "canonical": "#7A4FB0",
+        "oklch": "oklch(52.1% 0.151 301.9)",
+        "tonalRamp": [
+          "#0E0816",
+          "#2F144C",
+          "#4F2D77",
+          "#7148A4",
+          "#916DC4",
+          "#B294DF",
+          "#D3BCF9",
+          "#F1EBFD"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Threshold Amber",
+        "canonical": "#E9A21B",
+        "oklch": "oklch(76.2% 0.154 76.0)",
+        "tonalRamp": [
+          "#120901",
+          "#3B1D00",
+          "#5F3800",
+          "#865600",
+          "#AF7500",
+          "#D9960F",
+          "#FEBB4F",
+          "#FFEBC9"
+        ]
+      },
+      "amber-tint": {
+        "role": "tertiary",
+        "displayName": "Amber Wash",
+        "canonical": "#FDF3DD",
+        "oklch": "oklch(96.6% 0.031 86.5)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#28251D",
+          "#464237",
+          "#666154",
+          "#888273",
+          "#ACA493",
+          "#D1C8B5",
+          "#F2EEE5"
+        ]
+      },
+      "amber-ink": {
+        "role": "tertiary",
+        "displayName": "Amber Ink",
+        "canonical": "#6E4500",
+        "oklch": "oklch(42.8% 0.092 71.2)",
+        "tonalRamp": [
+          "#120902",
+          "#3A1D00",
+          "#5E3800",
+          "#7F5825",
+          "#9E7B51",
+          "#BD9F7D",
+          "#DDC5A9",
+          "#F4EDE5"
+        ]
+      },
+      "error-ink": {
+        "role": "neutral",
+        "displayName": "Error Ink",
+        "canonical": "#9E2A16",
+        "oklch": "oklch(46.6% 0.155 32.2)",
+        "tonalRamp": [
+          "#180503",
+          "#4F0000",
+          "#7B1604",
+          "#A53623",
+          "#C26250",
+          "#DE8C7C",
+          "#F9B7A9",
+          "#FDE9E5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Confidence figure on each printed label."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Class name in the label band; notice title at 24px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Product name in the box band; surveillance counters."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Page default, 15px/1.45, tabular numerals."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Leaflet prose, bar rows, slider and gauge labels, buttons (bold)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tracked panel heads, leaflet section heads, label role line."
+      },
+      "fine-print": {
+        "displayName": "Fine print",
+        "purpose": "Axis ticks, latency and lot, legend, history captions, legal footer. The 13px floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "selected-ring",
+        "value": "inset 0 0 0 1px #13212B",
+        "purpose": "Doubles the 1px ink border of the current history entry. A border, not an elevation; the system is otherwise flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Single easing for all state transitions."
+      },
+      {
+        "name": "bar-fill",
+        "value": "width .3s",
+        "purpose": "Probability fills, rate fill and gauge marker slide; they never blink."
+      },
+      {
+        "name": "band-colour",
+        "value": "background-color .25s",
+        "purpose": "Label band eases between class inks when the simulator changes the answer."
+      },
+      {
+        "name": "hover",
+        "value": "background-color .15s / border-color .2s",
+        "purpose": "Buttons and drop zone."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none",
+        "purpose": "All transitions removed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "notice-below",
+        "value": "1240px"
+      },
+      {
+        "name": "single-column",
+        "value": "820px"
+      },
+      {
+        "name": "labels-stack",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Box Band",
+      "kind": "nav",
+      "refersTo": "box-band",
+      "description": "Flat teal identity band of the box: product name, subline, version chip, Braille IRM dots.",
+      "html": "<header class=\"ds-band\"><h1>IRM · Tumeurs cérébrales</h1><span class=\"ds-sub\">2 modèles · porte de qualité · monitoring</span><span class=\"ds-end\"><span class=\"ds-chip\">version 1.2.0</span><svg aria-hidden=\"true\" width=\"62\" height=\"22\" viewBox=\"0 0 62 22\"><g fill=\"rgba(255,255,255,.78)\"><circle cx=\"3\" cy=\"11\" r=\"2.2\"/><circle cx=\"11\" cy=\"3\" r=\"2.2\"/><circle cx=\"25\" cy=\"3\" r=\"2.2\"/><circle cx=\"25\" cy=\"11\" r=\"2.2\"/><circle cx=\"25\" cy=\"19\" r=\"2.2\"/><circle cx=\"33\" cy=\"11\" r=\"2.2\"/><circle cx=\"47\" cy=\"3\" r=\"2.2\"/><circle cx=\"47\" cy=\"19\" r=\"2.2\"/><circle cx=\"55\" cy=\"3\" r=\"2.2\"/></g></svg></span></header>",
+      "css": ".ds-band{min-height:64px;background:var(--teal,#0B5D6B);color:#fff;display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;padding:10px 40px;font-family:\"Helvetica Neue\", Helvetica, Arial, sans-serif}.ds-band h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}.ds-sub{font-size:14px;color:#CFE3E6}.ds-end{margin-left:auto;display:flex;align-items:center;gap:24px}.ds-chip{font-size:13px;letter-spacing:.02em;padding:3px 10px;border:1px solid rgba(255,255,255,.45)}"
+    },
+    {
+      "name": "Printed Label",
+      "kind": "card",
+      "refersTo": "label-band-glioma",
+      "description": "One label per model: class band, role line, confidence, probability bars on a shared 0-100 axis, small print.",
+      "html": "<article class=\"ds-label\" style=\"--c:#D2452B\"><div class=\"ds-lband\">Gliome</div><div class=\"ds-lbody\"><p class=\"ds-role\">Champion · MobileNetV2</p><div class=\"ds-conf\"><strong>&gt; 99,9 %</strong><span>confiance</span></div><ul class=\"ds-bars\"><li class=\"ds-bar ds-top\" style=\"--c:#D2452B\"><span>Gliome</span><output>100 %</output><span class=\"ds-track\"><span class=\"ds-fill\" style=\"width:100%\"></span></span></li><li class=\"ds-bar\" style=\"--c:#2F6FB3\"><span>Méningiome</span><output>0 %</output><span class=\"ds-track\"><span class=\"ds-fill\" style=\"width:0\"></span></span></li><li class=\"ds-bar\" style=\"--c:#2E8B57\"><span>Pas de tumeur</span><output>0 %</output><span class=\"ds-track\"><span class=\"ds-fill\" style=\"width:0\"></span></span></li><li class=\"ds-bar\" style=\"--c:#7A4FB0\"><span>Hypophyse</span><output>0 %</output><span class=\"ds-track\"><span class=\"ds-fill\" style=\"width:0\"></span></span></li></ul><div class=\"ds-axis\"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></div></div><p class=\"ds-small\">latence 4,56 ms · lot v1.2.0</p></article>",
+      "css": ".ds-label{background:#fff;border:1px solid #D5DBD9;font-family:\"Helvetica Neue\", Helvetica, Arial, sans-serif;color:#13212B;font-variant-numeric:tabular-nums;max-width:320px}.ds-lband{min-height:52px;background:var(--c);color:#fff;display:flex;align-items:center;padding:8px 20px;font-size:25px;font-weight:700;letter-spacing:-.015em;line-height:1.1;transition:background-color .25s cubic-bezier(.16,1,.3,1)}.ds-lbody{padding:12px 20px 0}.ds-role{margin:0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4E5E66}.ds-conf{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}.ds-conf strong{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.05}.ds-conf span{font-size:14px;color:#4E5E66}.ds-bars{list-style:none;padding:0;margin:0;display:grid;gap:4px}.ds-bar{display:grid;grid-template-columns:1fr auto;gap:1px 10px;font-size:14px;line-height:1.3}.ds-top{font-weight:700}.ds-track{grid-column:1/-1;height:9px;background:#E3E8E6;position:relative}.ds-fill{position:absolute;inset:0 auto 0 0;background:var(--c);transition:width .3s cubic-bezier(.16,1,.3,1)}.ds-axis{display:flex;justify-content:space-between;margin-top:3px;padding-top:3px;border-top:1px solid #4E5E66;font-size:13px;color:#4E5E66}.ds-small{margin:10px 0 0;padding:8px 20px 9px;border-top:1px solid #D5DBD9;font-size:13px;color:#4E5E66}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Square teal action; one per group.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Appareil du pipeline</button>",
+      "css": ".ds-btn{padding:7px 12px;font:700 14px \"Helvetica Neue\", Helvetica, Arial, sans-serif;border:1px solid #13212B;background:#fff;color:#13212B;border-radius:0;cursor:pointer;transition:background-color .15s cubic-bezier(.16,1,.3,1),color .15s cubic-bezier(.16,1,.3,1)}.ds-btn:focus-visible{outline:2px solid #0B5D6B;outline-offset:2px}.ds-btn-primary{background:#0B5D6B;border-color:#0B5D6B;color:#fff}.ds-btn-primary:hover{background:#084852}.ds-btn:disabled{opacity:.45;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper button with ink border; hover inverts to ink.",
+      "html": "<button class=\"ds-btn2\">Réinitialiser</button>",
+      "css": ".ds-btn2{padding:7px 12px;font:700 14px \"Helvetica Neue\", Helvetica, Arial, sans-serif;border:1px solid #13212B;background:#fff;color:#13212B;border-radius:0;cursor:pointer;transition:background-color .15s cubic-bezier(.16,1,.3,1),color .15s cubic-bezier(.16,1,.3,1)}.ds-btn2:hover{background:#13212B;color:#fff}.ds-btn2:focus-visible{outline:2px solid #0B5D6B;outline-offset:2px}"
+    },
+    {
+      "name": "Drop Zone",
+      "kind": "input",
+      "refersTo": "panel",
+      "description": "Dashed frame with image-well preview; teal on hover, solid teal on teal wash on drag-over.",
+      "html": "<label class=\"ds-drop\"><span class=\"ds-prev\"></span><span class=\"ds-dtext\"><b>Glisser une image ici</b>ou cliquer pour choisir un fichier<br>jpg · png · au moins 64 px</span><input type=\"file\" accept=\".jpg,.png\"></label>",
+      "css": ".ds-drop{position:relative;display:grid;grid-template-columns:100px 1fr;gap:14px;align-items:center;min-height:128px;padding:12px;border:2px dashed #9DB0B4;background:#fff;cursor:pointer;font-family:\"Helvetica Neue\", Helvetica, Arial, sans-serif;transition:border-color .2s cubic-bezier(.16,1,.3,1)}.ds-drop:hover{border-color:#0B5D6B}.ds-drop:focus-within{outline:2px solid #0B5D6B;outline-offset:2px}.ds-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.ds-prev{width:100px;height:100px;background:#1B2328}.ds-dtext{font-size:14px;color:#33444D}.ds-dtext b{display:block;color:#13212B;font-size:15px;margin-bottom:2px}"
+    },
+    {
+      "name": "Interaction Alert",
+      "kind": "custom",
+      "refersTo": "interaction-alert",
+      "description": "Disagreement between champion and challenger: 6px vermillion left rule, titled, one line of why.",
+      "html": "<div class=\"ds-inter\" role=\"status\"><b><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#D2452B\" stroke-width=\"2\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 2.5l8 14.5H2z\"/><path d=\"M10 8v4.2M10 14.6v.1\" stroke-linecap=\"round\"/></svg>Interaction : les deux modèles ne sont pas d'accord</b><p>Champion : Gliome · Challenger : Méningiome. Ce désaccord est journalisé et compte dans le signal de surveillance.</p></div>",
+      "css": ".ds-inter{background:#fff;border-left:6px solid #D2452B;padding:10px 16px;font-family:\"Helvetica Neue\", Helvetica, Arial, sans-serif;color:#13212B}.ds-inter b{display:flex;align-items:center;gap:10px;font-size:17px}.ds-inter svg{width:20px;height:20px;flex:none}.ds-inter p{margin:4px 0 0;font-size:14px;color:#33444D}"
+    },
+    {
+      "name": "Drift Gauge",
+      "kind": "custom",
+      "refersTo": "probability-track",
+      "description": "±3σ track with tolerated zone, reference tick and a marker that turns amber outside the limit.",
+      "html": "<div class=\"ds-gauge ds-out\"><div class=\"ds-ghead\"><span>Contraste</span><output>−2,46 σ</output></div><div class=\"ds-gtrack\"><div class=\"ds-gzone\"></div><div class=\"ds-gtick\"></div><div class=\"ds-gmark\" style=\"left:9%\"></div></div><div class=\"ds-gscale\"><span>−3 σ</span><span>référence</span><span>+3 σ</span></div></div><p class=\"ds-ood\"><strong>Hors distribution</strong> : cette image est à plus de 2,0 σ des images d'entraînement.</p>",
+      "css": ".ds-gauge{font-family:\"Helvetica Neue\", Helvetica, Arial, sans-serif;font-variant-numeric:tabular-nums;color:#13212B}.ds-ghead{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}.ds-ghead output{font-weight:700}.ds-gtrack{position:relative;height:18px;background:#E3E8E6}.ds-gzone{position:absolute;top:0;bottom:0;left:16.7%;right:16.7%;background:#C9D8D6}.ds-gtick{position:absolute;top:-3px;bottom:-3px;left:50%;width:1px;background:#13212B}.ds-gmark{position:absolute;top:-5px;width:12px;height:28px;margin-left:-6px;background:#13212B;border:2px solid #fff;transition:left .3s cubic-bezier(.16,1,.3,1),background-color .2s}.ds-out .ds-gmark{background:#E9A21B;border-color:#13212B}.ds-gscale{display:flex;justify-content:space-between;font-size:13px;color:#4E5E66;margin-top:4px}.ds-ood{margin:14px 0 0;padding:7px 12px;font:14px \"Helvetica Neue\", Helvetica, Arial, sans-serif;background:#FDF3DD;border:1px solid #E9A21B;color:#6E4500}.ds-ood strong{color:#13212B}"
+    },
+    {
+      "name": "Leaflet Section",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Notice section: uppercase tracked head, hairline divider; Surveillance carries the black inverted triangle.",
+      "html": "<div class=\"ds-leaf\"><section><h3><svg viewBox=\"0 0 12 10\" aria-hidden=\"true\"><path d=\"M0 0h12L6 10z\"/></svg>Surveillance</h3><dl class=\"ds-count\"><div><dt>Analyses</dt><dd>12</dd></div><div><dt>Désaccords</dt><dd>3</dd></div><div><dt>Refusées</dt><dd>0</dd></div></dl></section><section><h3>Contre-indications</h3><p><strong>Pas un outil de diagnostic médical :</strong> aucune validation clinique.</p></section></div>",
+      "css": ".ds-leaf{font-family:\"Helvetica Neue\", Helvetica, Arial, sans-serif;color:#13212B;font-variant-numeric:tabular-nums}.ds-leaf section{padding:12px 0;border-bottom:1px solid #D5DBD9}.ds-leaf section:last-child{border-bottom:0}.ds-leaf h3{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.ds-leaf h3 svg{width:12px;height:10px;fill:#13212B;margin-right:7px}.ds-leaf p{margin:0;font-size:14px;color:#33444D}.ds-count{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:4px 0 0}.ds-count dt{font-size:13px;color:#4E5E66}.ds-count dd{margin:0;font-size:22px;font-weight:700;line-height:1.15}"
+    },
+    {
+      "name": "Example Thumb",
+      "kind": "chip",
+      "refersTo": "panel",
+      "description": "Square MRI thumbnail on the image well with a 5px true-class bar; pressed state ringed in ink.",
+      "html": "<div class=\"ds-tray\"><button class=\"ds-thumb\" style=\"--c:#D2452B\" aria-pressed=\"true\"></button><button class=\"ds-thumb\" style=\"--c:#2F6FB3\"></button><button class=\"ds-thumb\" style=\"--c:#2E8B57\"></button><button class=\"ds-thumb\" style=\"--c:#7A4FB0\"></button></div>",
+      "css": ".ds-tray{display:grid;grid-template-columns:repeat(4,62px);gap:8px}.ds-thumb{aspect-ratio:1;padding:0;border:1px solid #D5DBD9;border-bottom:5px solid var(--c);background:#1B2328;cursor:pointer}.ds-thumb:hover{opacity:.82}.ds-thumb[aria-pressed=true]{outline:2px solid #13212B;outline-offset:2px}.ds-thumb:focus-visible{outline:2px solid #0B5D6B;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Notice & étiquette",
+    "overview": "Each model is delivered like a French medicine. The page is the box and its paperwork: a deep teal identity band across the top like the printed band of a pharmacy box (with a row of embossed Braille dots spelling \"IRM\"), two printed labels side by side, one per model, and a package leaflet (the notice) that is the model card. The register is regulatory print, not a dashboard: off-white coated board, flat inks, hairline rules, a utilitarian grotesk, and every figure set in tabular numerals so columns of numbers read like a dosage table.\n\nDensity is that of a leaflet: compact and legible from a projector, with one figure owning each panel (the class name and the confidence on each label, the σ marker on each gauge). Colour is rationed. Teal is the box; four flat class inks code the predicted class and nothing else; amber means \"over a threshold\". Everything else is ink on paper.\n\nThe world refuses the dark medical-AI dashboard with neon accents and the white SaaS sidebar-and-cards dashboard. Depth is never simulated: no gradient, no glass, no elevation shadow, no rounded corner.",
+    "keyCharacteristics": [
+      "Box band header in flat teal with a decorative, aria-hidden Braille \"IRM\" dot row.",
+      "Printed labels: a full-bleed class-colour band carrying the French class name, then role line, 44px confidence, stacked probability bars on one shared 0–100 % axis, and small print (latency, lot).",
+      "Leaflet sections headed by uppercase tracked labels, divided by hairlines; the EU black inverted triangle marks Surveillance.",
+      "Square corners everywhere; 1px hairlines; flat fills.",
+      "System grotesk stack, tabular numerals throughout, nothing under 13px.",
+      "French UI copy, French number formatting (comma decimals, narrow space before %)."
+    ],
+    "rules": [
+      {
+        "name": "The Class Owns The Colour Rule",
+        "body": "A class ink appears only to code that class, and always beside the class name in text. Colour never carries the class alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Means Over Rule",
+        "body": "Amber appears only when a measured value crosses its threshold (image σ limit, disagreement-rate limit, batch drift). At rest, the same elements are ink or teal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Ink Rule",
+        "body": "Every fill is a single flat colour. No gradients, no transparency washes over imagery, no glass.",
+        "section": "colors"
+      },
+      {
+        "name": "The 13 Pixel Floor Rule",
+        "body": "No text is set below 13px. The page is read from a projector.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every figure uses tabular numerals (set on body), so probabilities, σ values, counters and gate scores align in columns.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Board Rule",
+        "body": "No drop shadows, no glow, no blur behind surfaces. If something must stand forward, give it a heavier rule or an ink outline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep every fill flat and every corner square (0px).",
+      "**Do** use class inks only for the predicted or true class, always next to the French class name.",
+      "**Do** reserve amber for values over a threshold, with amber-ink for any text in that state.",
+      "**Do** draw both models' labels at the same scale on one shared 0–100 % axis.",
+      "**Do** set all figures in tabular numerals with French formatting (comma decimals, narrow space before %).",
+      "**Do** head leaflet sections with the 13px bold uppercase label tracked at 0.1em.",
+      "**Do** separate surfaces with 1px hairlines (line) and mark emphasis with a heavier ink rule.",
+      "**Do** honour reduced motion: all transitions drop to none."
+    ],
+    "donts": [
+      "**Don't** use gradients, glass, glow or drop shadows for elevation.",
+      "**Don't** convey a class or a state by colour alone.",
+      "**Don't** set any text below 13px.",
+      "**Don't** load a web font or any CDN asset; the page must work offline in the Docker image.",
+      "**Don't** use teal or a class ink for \"over threshold\"; that is amber's job.",
+      "**Don't** let any figure read as certainty: confidence above 99.95 % shows \"> 99,9 %\"."
+    ]
+  }
+}
