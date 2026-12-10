@@ -1,29 +1,29 @@
 {
-  "accuracy": 0.9337,
-  "macro_f1": 0.9316,
-  "tumor_recall": 0.9628,
-  "tumeurs_manquees": 44,
+  "accuracy": 0.9312,
+  "macro_f1": 0.9297,
+  "tumor_recall": 0.9755,
+  "tumeurs_manquees": 29,
   "fausses_alertes": 0,
   "recall_par_classe": {
-    "glioma": 0.7798,
-    "meningioma": 0.9573,
+    "glioma": 0.7824,
+    "meningioma": 0.9698,
     "notumor": 1.0,
-    "pituitary": 0.9925
+    "pituitary": 0.9675
   },
-  "mean_confidence": 0.9735,
+  "mean_confidence": 0.9723,
   "n_test": 1584,
   "confusion": [
     [
-      301,
-      50,
-      34,
+      302,
+      62,
+      21,
       1
     ],
     [
       0,
-      381,
-      10,
-      7
+      386,
+      8,
+      4
     ],
     [
       0,
@@ -32,13 +32,19 @@
       0
     ],
     [
+      1,
+      12,
       0,
-      3,
-      0,
-      397
+      387
     ]
   ],
-  "latence_ms": 3.27,
+  "drift": {
+    "accuracy": 0.9325,
+    "macro_f1": 0.9329,
+    "tumor_recall": 0.976,
+    "n_test": 163
+  },
+  "latence_ms": 1.58,
   "taille_mo": 9.11,
   "model": "mobilenet"
 }
