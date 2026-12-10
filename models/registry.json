@@ -5,7 +5,7 @@
   "critere": "macro_f1",
   "img_size": 128,
   "scores": {
-    "cnn": 0.7878,
-    "mobilenet": 0.9316
+    "cnn": 0.7586,
+    "mobilenet": 0.9297
   }
 }
