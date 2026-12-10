@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:#F4F6F5;color:#13212B;font:15px/1.45 "Helvetica Neue",Arial,sans-serif}
+header{height:72px;background:#0B5D6B;color:#fff;display:flex;align-items:center;padding:0 40px;gap:24px}
+header b{font-size:22px;letter-spacing:-.01em}
+header span{opacity:.8;font-size:14px}
+header .dots{margin-left:auto;display:flex;gap:5px}
+header .dots i{width:6px;height:6px;border-radius:50%;background:#ffffff88}
+main{display:grid;grid-template-columns:320px 1fr 380px;gap:32px;padding:32px 40px}
+.panel{background:#fff;border:1px solid #D5DBD9;padding:24px}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#4E5E66;margin-bottom:14px}
+.drop{height:250px;border:2px dashed #9DB0B4;display:grid;place-items:center;text-align:center;color:#4E5E66}
+.drop img{width:150px;height:150px;background:#222;border-radius:4px}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.tray div{aspect-ratio:1;background:#2b2b2b;border-bottom:4px solid var(--c)}
+.labels{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.label{background:#fff;border:1px solid #D5DBD9}
+.band{height:56px;background:var(--c);color:#fff;display:flex;align-items:center;padding:0 20px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.label .body{padding:20px}
+.role{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#4E5E66}
+.conf{font-size:44px;font-weight:700;letter-spacing:-.03em;margin:6px 0 14px}
+.bar{display:grid;grid-template-columns:96px 1fr 48px;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.bar i{height:12px;background:#E3E8E6;position:relative}
+.bar i b{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.warn{margin-top:24px;border-left:6px solid #D2452B;background:#fff;padding:16px 20px}
+.warn b{display:block;font-size:17px}
+.notice dl{display:grid;gap:14px}
+.notice dt{font-weight:700;font-size:14px}
+.notice dd{font-size:13px;color:#33444D}
+.num{font-variant-numeric:tabular-nums}
+footer{position:absolute;bottom:0;left:0;right:0;height:44px;border-top:1px solid #D5DBD9;display:flex;align-items:center;padding:0 40px;font-size:12px;color:#4E5E66;gap:32px}
+</style></head><body>
+<header><b>IRM · Tumeurs cérébrales</b><span>2 modèles · porte de qualité · monitoring</span><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+<main>
+<section class="panel"><h2>Déposer une IRM</h2>
+<div class="drop"><div><div style="width:150px;height:150px;background:#262626;margin:0 auto 12px"></div>glisser une image ici<br>jpg · png · ≥ 64 px</div></div>
+<h2 style="margin-top:22px">Plateau d'exemples</h2>
+<div class="tray"><div style="--c:#D2452B"></div><div style="--c:#2F6FB3"></div><div style="--c:#2E8B57"></div><div style="--c:#7A4FB0"></div></div>
+</section>
+<section>
+<div class="labels">
+<article class="label" style="--c:#D2452B"><div class="band">Gliome</div><div class="body">
+<div class="role">Champion · MobileNetV2</div><div class="conf num">91,4 %</div>
+<div class="bar" style="--c:#D2452B">gliome<i><b style="width:91%"></b></i><span class="num">91 %</span></div>
+<div class="bar" style="--c:#2F6FB3">méningiome<i><b style="width:6%"></b></i><span class="num">6 %</span></div>
+<div class="bar" style="--c:#2E8B57">sain<i><b style="width:2%"></b></i><span class="num">2 %</span></div>
+<div class="bar" style="--c:#7A4FB0">hypophyse<i><b style="width:1%"></b></i><span class="num">1 %</span></div></div></article>
+<article class="label" style="--c:#2F6FB3"><div class="band">Méningiome</div><div class="body">
+<div class="role">Challenger · CNN · en ombre</div><div class="conf num">58,2 %</div>
+<div class="bar" style="--c:#D2452B">gliome<i><b style="width:31%"></b></i><span class="num">31 %</span></div>
+<div class="bar" style="--c:#2F6FB3">méningiome<i><b style="width:58%"></b></i><span class="num">58 %</span></div>
+<div class="bar" style="--c:#2E8B57">sain<i><b style="width:8%"></b></i><span class="num">8 %</span></div>
+<div class="bar" style="--c:#7A4FB0">hypophyse<i><b style="width:3%"></b></i><span class="num">3 %</span></div></div></article>
+</div>
+<div class="warn"><b>Interaction : les deux modèles ne sont pas d'accord</b>Le désaccord est journalisé et compte dans le signal de monitoring (taux actuel 18 %, seuil 20 %).</div>
+</section>
+<aside class="panel notice"><h2>Notice du modèle champion</h2><dl>
+<dt>Indications</dt><dd>Classer une coupe d'IRM en 4 classes. Projet pédagogique : aucun usage clinique, aucune autorisation.</dd>
+<dt>Composition</dt><dd class="num">MobileNetV2 · 2,2 M paramètres · ONNX 9,1 Mo · 1,6 ms</dd>
+<dt>Porte de qualité</dt><dd class="num">tumor_recall 0,976 ≥ 0,90 · macro-F1 0,930 ≥ 0,80</dd>
+<dt>Contre-indications</dt><dd>Images d'un autre appareil : dérive mesurée sur luminosité et contraste.</dd>
+<dt>Surveillance</dt><dd class="num">42 analyses · 6 désaccords · dérive : aucune</dd>
+</dl></aside>
+</main>
+<footer><span>Ce n'est pas un outil de diagnostic médical.</span><span>v1.1.0 · dvc.lock 483b905</span></footer>
+</body></html>

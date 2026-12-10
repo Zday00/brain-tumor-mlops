@@ -56,24 +56,28 @@ pip install -r requirements-train.txt
 # ou, avec un accès au stockage DVC : dvc pull
 dvc repro            # n'exécute que les étapes dont le code, les données ou les paramètres ont changé
 dvc metrics show
-pytest -v            # 24 tests
+pytest -v            # 30 tests
 
 python -m src.app    # http://localhost:5000
 ```
 
 | Route | Rôle |
 |---|---|
-| `GET /` | Page web : upload d'une IRM, réponse des deux modèles |
+| `GET /` | Page web « notice et étiquette » : les deux modèles, la notice du champion, le simulateur de dérive, la surveillance |
 | `GET /health` | État de l'API, champion et challenger |
 | `POST /predict` | Réponse du champion (`?model=challenger` pour l'autre) |
-| `POST /compare` | Réponses des deux modèles + accord |
+| `POST /compare` | Réponses des deux modèles + accord + statistiques de l'image (écart à la référence en σ) ; `?journal=0` : ni journal ni compteurs |
 | `GET /metrics` | Compteurs, taux de désaccord |
+| `GET /info` | Registre, porte de qualité, seuils de surveillance, métriques des deux modèles, version |
+| `GET /exemples` | Plateau d'exemples (`examples/plateau/` : 8 IRM de test, 4 du « nouvel appareil ») |
 
 Avec Docker (image publiée par la CD à chaque tag `v*`) :
 
 ```bash
 docker run -d -p 5000:5000 ghcr.io/zday00/brain-tumor-mlops:latest
 ```
+
+La page web présente chaque modèle comme un médicament : une **étiquette** par modèle (bandeau de la couleur de la classe prédite), un encadré **« Interaction »** quand le champion et le challenger ne sont pas d'accord, et la **notice** du champion (sa *model card* : composition, porte de qualité, effets indésirables, contre-indications, surveillance). Le simulateur **« nouvel appareil IRM »** assombrit, floute et bruite l'image dans le navigateur (mêmes transformations que `src/simulate_drift.py`) et renvoie chaque réglage aux deux modèles avec `journal=0`, pour ne pas fausser le monitoring. Une image est dite *hors distribution* au-delà de `monitoring.image_threshold` (2 σ) ; la dérive d'un lot se juge sur sa moyenne avec `monitoring.drift_threshold` (0,5 σ).
 
 Monitoring :
 

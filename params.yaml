@@ -37,6 +37,7 @@ selection:
   metric: macro_f1          # départage les modèles qui passent la porte de qualité
 
 monitoring:
-  drift_threshold: 0.5      # écart toléré, en nombre d'écarts-types
+  drift_threshold: 0.5      # écart toléré sur la moyenne d'un lot, en nombre d'écarts-types
+  image_threshold: 2.0      # écart toléré pour UNE image (page web) : ~95 % des images d'entraînement
   max_disagreement: 0.20    # désaccord champion / challenger toléré
   min_confidence_drop: 0.10 # baisse de confiance moyenne tolérée
